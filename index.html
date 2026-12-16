@@ -1,6 +1,2839 @@
 <!DOCTYPE html>
 <html lang="ms" class="h-full">
+<head><!DOCTYPE html>
+<html lang="ms" class="h-full">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alfaqeh Kidz Villa Putra - Sistem Rekod Bacaan, Mengaji Dan Tuisyen</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- html2pdf.js for Direct PDF Download on Mobile & Desktop -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <!-- Google Fonts Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        pastel: {
+                            bg: '#FAFAFC',
+                            lavender: '#DCD5F5',
+                            lavenderDark: '#c7bbed',
+                            pink: '#F3DCE5',
+                            yellow: '#F8EDC5',
+                            mint: '#D8EBDD',
+                            charcoal: '#34343D',
+                            grey: '#858590',
+                            border: '#EEEEF2',
+                        }
+                    },
+                    boxShadow: {
+                        'pastel': '0 4px 20px -2px rgba(52, 52, 61, 0.04), 0 2px 6px -1px rgba(52, 52, 61, 0.02)',
+                        'pastel-hover': '0 10px 25px -5px rgba(52, 52, 61, 0.08), 0 8px 10px -6px rgba(52, 52, 61, 0.03)',
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        html, body {
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            min-height: 100vh;
+            overflow-y: auto;
+            background-color: #FAFAFC;
+            color: #34343D;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #FAFAFC; }
+        ::-webkit-scrollbar-thumb { background: #DCD5F5; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #c7bbed; }
+        .sidebar-transition { transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1); }
+
+        /* Elak pelayar telefon (iOS/Android) auto-zoom & mengalihkan paparan bila tekan kotak input */
+        @media (max-width: 640px) {
+            input, select, textarea {
+                font-size: 16px !important;
+            }
+        }
+
+        @media print {
+            body * { visibility: hidden; }
+            #printableReportArea, #printableReportArea * { visibility: visible; }
+            #printableReportArea {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background: white !important;
+                padding: 12px !important;
+            }
+            @page { size: landscape; margin: 8mm; }
+        }
+    </style>
+</head>
+<body class="bg-pastel-bg text-pastel-charcoal min-h-screen flex flex-col antialiased selection:bg-pastel-lavender selection:text-pastel-charcoal">
+
+    <!-- LOGIN OVERLAY (Direct Entry) -->
+    <div id="loginOverlay" class="fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-pastel-bg px-3 py-6 sm:p-4 overflow-y-auto">
+        <!-- Decorative Pastel Blobs -->
+        <div class="fixed -top-32 -left-32 w-96 h-96 bg-pastel-lavender/40 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="fixed bottom-0 -right-32 w-96 h-96 bg-pastel-pink/40 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="bg-white rounded-3xl shadow-2xl border border-pastel-border w-full max-w-md p-5 sm:p-8 relative my-auto overflow-hidden z-10">
+            <!-- Top Pastel Accent Bar -->
+            <div class="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-pastel-lavender via-pastel-pink to-pastel-mint"></div>
+
+            <div class="text-center mb-6 pt-2">
+                <div class="inline-flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-pastel-lavender text-pastel-charcoal text-xl sm:text-2xl font-extrabold mb-3 shadow-sm">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                </div>
+                <h1 class="text-lg sm:text-xl font-extrabold text-pastel-charcoal tracking-tight">Alfaqeh Kidz Villa Putra</h1>
+                <p class="text-[10px] sm:text-xs text-pastel-grey mt-1 font-extrabold uppercase tracking-wider">Sistem Rekod Bacaan, Mengaji Dan Tuisyen</p>
+                <div class="mt-3 inline-flex items-center gap-1.5 bg-pastel-mint/60 text-pastel-charcoal px-3 py-1 rounded-full text-[10px] font-extrabold border border-pastel-border">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Google Sheets Sync Aktif
+                </div>
+            </div>
+
+            <!-- Role Selector Tabs -->
+            <div class="flex rounded-2xl bg-pastel-bg p-1.5 mb-6 border border-pastel-border">
+                <button type="button" id="tabGuruBtn" onclick="switchLoginRole('guru')" class="flex-1 py-2.5 text-xs font-bold rounded-xl transition-all bg-pastel-lavender text-pastel-charcoal shadow-sm">
+                    <i class="fa-solid fa-chalkboard-user mr-1"></i> Guru
+                </button>
+                <button type="button" id="tabLeaderBtn" onclick="switchLoginRole('leader')" class="flex-1 py-2.5 text-xs font-bold rounded-xl transition-all text-pastel-grey hover:text-pastel-charcoal">
+                    <i class="fa-solid fa-shield-halved mr-1"></i> Leader
+                </button>
+                <button type="button" id="tabGuestBtn" onclick="switchLoginRole('guest')" class="flex-1 py-2.5 text-xs font-bold rounded-xl transition-all text-pastel-grey hover:text-pastel-charcoal">
+                    <i class="fa-solid fa-eye mr-1"></i> Guest
+                </button>
+            </div>
+
+            <!-- Guru Login Form -->
+            <form id="guruLoginForm" onsubmit="handleGuruLogin(event)" class="space-y-4">
+                <div>
+                    <div class="flex items-center justify-between gap-2 mb-1.5 flex-wrap">
+                        <label class="block text-[11px] font-bold text-pastel-grey uppercase tracking-wider">Pilih Nama Guru</label>
+                        <button type="button" onclick="openAddTeacherModal()" class="text-[11px] font-extrabold text-indigo-700 hover:text-indigo-900 bg-pastel-lavender/60 hover:bg-pastel-lavender px-2.5 py-1 rounded-xl transition-all flex items-center gap-1">
+                            <i class="fa-solid fa-user-plus"></i> + Tambah Nama Guru
+                        </button>
+                    </div>
+                    <select id="loginTeacherName" required class="w-full bg-pastel-bg border border-pastel-border rounded-2xl px-4 py-3 text-xs font-bold text-pastel-charcoal focus:outline-none focus:ring-2 focus:ring-pastel-lavender transition-all">
+                        <option value="">-- Sila Pilih Nama Guru --</option>
+                        <option value="Cikgu Farhanna">Cikgu Farhanna</option>
+                        <option value="Cikgu Hanis">Cikgu Hanis</option>
+                        <option value="Cikgu Mimi">Cikgu Mimi</option>
+                        <option value="Cikgu Syaza">Cikgu Syaza</option>
+                        <option value="Cikgu Laila">Cikgu Laila</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-pastel-grey uppercase tracking-wider mb-1.5">Kata Laluan Guru</label>
+                    <input type="password" id="loginTeacherPassword" placeholder="Masukkan kata laluan (12345)" required class="w-full bg-pastel-bg border border-pastel-border rounded-2xl px-4 py-3 text-xs font-bold text-pastel-charcoal focus:outline-none focus:ring-2 focus:ring-pastel-lavender transition-all">
+                </div>
+                <div id="guruLoginError" class="text-rose-600 text-xs font-bold hidden"></div>
+                <button type="submit" class="w-full bg-pastel-lavender hover:bg-pastel-lavenderDark text-pastel-charcoal font-extrabold py-3.5 rounded-2xl transition-all shadow-pastel text-xs flex items-center justify-center gap-2 mt-2">
+                    <i class="fa-solid fa-right-to-bracket"></i> Log Masuk Guru
+                </button>
+            </form>
+
+            <!-- Leader Login Form -->
+            <form id="leaderLoginForm" onsubmit="handleLeaderLogin(event)" class="space-y-4 hidden">
+                <div>
+                    <label class="block text-[11px] font-bold text-pastel-grey uppercase tracking-wider mb-1.5">Kata Laluan Leader</label>
+                    <input type="password" id="loginLeaderPassword" placeholder="Masukkan kata laluan (98765)" required class="w-full bg-pastel-bg border border-pastel-border rounded-2xl px-4 py-3 text-xs font-bold text-pastel-charcoal focus:outline-none focus:ring-2 focus:ring-pastel-lavender transition-all">
+                </div>
+                <div id="leaderLoginError" class="text-rose-600 text-xs font-bold hidden"></div>
+                <button type="submit" class="w-full bg-pastel-pink hover:opacity-90 text-pastel-charcoal font-extrabold py-3.5 rounded-2xl transition-all shadow-pastel text-xs flex items-center justify-center gap-2 mt-2">
+                    <i class="fa-solid fa-shield-halved"></i> Log Masuk Leader
+                </button>
+            </form>
+
+            <!-- Guest Login Form -->
+            <div id="guestLoginForm" class="space-y-4 hidden">
+                <div class="p-4 bg-pastel-bg border border-pastel-border rounded-2xl text-xs text-pastel-grey font-medium text-center leading-relaxed">
+                    Mod Guest membolehkan anda melihat rekod bacaan, kehadiran, dan laporan akhir kelas dalam mod pembacaan (Read-Only) tanpa kata laluan.
+                </div>
+                <button type="button" onclick="handleGuestLogin(event)" class="w-full bg-pastel-mint hover:opacity-90 text-pastel-charcoal font-extrabold py-3.5 rounded-2xl transition-all shadow-pastel text-xs flex items-center justify-center gap-2 mt-2">
+                    <i class="fa-solid fa-eye"></i> Masuk Sebagai Guest
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN APP WRAPPER -->
+    <div id="mainAppWrapper" class="flex-grow flex flex-col min-h-screen max-w-full overflow-x-hidden hidden">
+        <!-- Top Navbar -->
+        <header class="bg-white border-b border-pastel-border px-3 sm:px-8 py-3 sm:py-3.5 flex justify-between items-center shadow-pastel z-30 shrink-0 gap-2">
+            <div class="flex items-center space-x-2 sm:space-x-3 min-w-0">
+                <button onclick="toggleSidebarCollapse()" class="text-pastel-grey hover:text-pastel-charcoal p-2 sm:p-2.5 rounded-xl transition-all hover:bg-pastel-bg border border-pastel-border shrink-0" title="Buka / Tutup Menu">
+                    <i class="fa-solid fa-bars text-sm"></i>
+                </button>
+                <div class="flex items-center space-x-2 sm:space-x-2.5 min-w-0">
+                    <div class="bg-pastel-lavender text-pastel-charcoal w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center shadow-2xs font-extrabold text-xs sm:text-sm shrink-0">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h1 class="text-xs sm:text-sm font-extrabold tracking-tight text-pastel-charcoal truncate">Alfaqeh Kidz Villa Putra</h1>
+                        <p class="text-[9px] sm:text-[10px] text-pastel-grey font-bold uppercase tracking-wider truncate"><span class="hidden sm:inline">Sistem Rekod Bacaan, Mengaji Dan Tuisyen • </span><span id="headerCurrentDate">Rabu, 16 Dis 2026</span></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Actions: Cloud Sync Status, Manual Sync, User Profile, Logout -->
+            <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
+                <button id="cloudSyncBadgeBtn" onclick="syncFromGoogleSheets(true)" class="inline-flex items-center gap-1.5 bg-pastel-mint/70 hover:bg-pastel-mint text-pastel-charcoal px-2.5 sm:px-3 py-1.5 rounded-2xl border border-pastel-border text-[11px] font-extrabold transition-all" title="Klik untuk muat turun data terkini dari Google Sheets">
+                    <i id="cloudSyncIcon" class="fa-solid fa-cloud-arrow-down text-emerald-700"></i>
+                    <span id="cloudSyncText" class="hidden sm:inline">Sheets Sync</span>
+                </button>
+
+                <div class="flex items-center gap-1.5 sm:gap-2 bg-pastel-bg px-2 sm:px-3 py-1.5 rounded-2xl border border-pastel-border text-xs font-bold text-pastel-charcoal">
+                    <div class="w-6 h-6 rounded-full bg-pastel-lavender flex items-center justify-center text-[10px] font-extrabold uppercase shrink-0" id="userAvatarInitial">F</div>
+                    <span id="activeUserDisplay" class="hidden md:inline max-w-[140px] truncate">Cikgu Farhanna</span>
+                    <span id="activeRoleBadge" class="bg-pastel-lavender text-pastel-charcoal px-1.5 sm:px-2 py-0.5 rounded-md text-[9px] uppercase font-extrabold">GURU</span>
+                </div>
+
+                <button onclick="logoutApp()" class="bg-pastel-bg hover:bg-pastel-pink hover:text-rose-900 text-pastel-grey px-2.5 sm:px-3 py-1.5 rounded-2xl text-xs font-bold transition-all border border-pastel-border flex items-center gap-1.5" title="Keluar">
+                    <i class="fa-solid fa-power-off text-xs"></i> <span class="hidden sm:inline">Keluar</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Layout Body -->
+        <div class="flex-grow flex flex-col lg:flex-row bg-pastel-bg overflow-x-hidden">
+            <!-- Collapsible Pastel Sidebar Navigation -->
+            <aside id="mainSidebar" class="w-full lg:w-72 bg-white border-b lg:border-b-0 lg:border-r border-pastel-border flex flex-col shrink-0 shadow-pastel sidebar-transition z-20">
+                <div class="p-4 border-b border-pastel-border bg-white flex items-center justify-between">
+                    <span class="text-[10px] font-extrabold text-pastel-grey uppercase tracking-widest sidebar-label" id="sidebarTitleLabel">Modul Pengurusan</span>
+                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                </div>
+
+                <nav class="p-3 space-y-1.5 flex-grow overflow-y-auto" id="sidebarNavContainer">
+                    <!-- Dynamically rendered via JS -->
+                </nav>
+
+                <!-- Footer Selectors in Sidebar (Guru, Kelas, Bulan, Tahun 2025-2030) -->
+                <div class="p-4 bg-pastel-bg border-t border-pastel-border space-y-3" id="sidebarSelectorsContainer">
+                    <!-- Dynamically rendered via JS -->
+                </div>
+            </aside>
+
+            <!-- Main Workspace Area -->
+            <main class="flex-grow flex flex-col min-w-0 max-w-full bg-pastel-bg pb-16 overflow-y-auto" id="mainWorkspaceArea">
+                <!-- Dynamically rendered view -->
+            </main>
+        </div>
+    </div>
+
+    <!-- MODAL: ADD STUDENT -->
+    <div id="addStudentModal" class="fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-pastel-charcoal/30 backdrop-blur-sm px-3 py-6 sm:p-4 hidden overflow-y-auto">
+        <div class="bg-white rounded-3xl shadow-2xl border border-pastel-border w-full max-w-md p-5 sm:p-8 my-auto relative">
+            <div class="flex justify-between items-center mb-5 pb-3 border-b border-pastel-border">
+                <div>
+                    <h3 class="text-sm font-extrabold text-pastel-charcoal flex items-center gap-2">
+                        <i class="fa-solid fa-user-plus text-pastel-charcoal"></i> Tambah Pelajar Baharu
+                    </h3>
+                    <p id="addStudentClassSubtitle" class="text-[11px] text-pastel-grey font-bold mt-0.5">Kelas: 4 Abu Bakar</p>
+                </div>
+                <button onclick="closeAddStudentModal()" class="text-pastel-grey hover:text-pastel-charcoal text-sm font-bold p-1.5"><i class="fa-solid fa-xmark text-base"></i></button>
+            </div>
+            <form onsubmit="handleAddNewStudent(event)" class="space-y-4">
+                <div>
+                    <label class="block text-[11px] font-bold text-pastel-grey uppercase tracking-wider mb-1.5">Nama Penuh Pelajar</label>
+                    <input type="text" id="newStudentNameInput" placeholder="Contoh: Muhammad Amirul Bin Ahmad" required class="w-full bg-pastel-bg border border-pastel-border rounded-2xl px-4 py-3 text-xs font-bold text-pastel-charcoal focus:outline-none focus:ring-2 focus:ring-pastel-lavender">
+                </div>
+                <div class="flex justify-end gap-2.5 pt-2">
+                    <button type="button" onclick="closeAddStudentModal()" class="px-4 py-2.5 rounded-2xl font-bold text-xs bg-pastel-bg hover:bg-pastel-border text-pastel-charcoal transition-all">Batal</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-2xl font-extrabold text-xs bg-pastel-lavender hover:bg-pastel-lavenderDark text-pastel-charcoal transition-all shadow-xs">Simpan Pelajar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: RENAME STUDENT -->
+    <div id="editStudentModal" class="fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-pastel-charcoal/30 backdrop-blur-sm px-3 py-6 sm:p-4 hidden overflow-y-auto">
+        <div class="bg-white rounded-3xl shadow-2xl border border-pastel-border w-full max-w-md p-5 sm:p-8 my-auto relative">
+            <div class="flex justify-between items-center mb-5 pb-3 border-b border-pastel-border">
+                <h3 class="text-sm font-extrabold text-pastel-charcoal flex items-center gap-2">
+                    <i class="fa-solid fa-pen-to-square text-pastel-charcoal"></i> Tukar Nama Pelajar (Rename)
+                </h3>
+                <button onclick="closeEditStudentModal()" class="text-pastel-grey hover:text-pastel-charcoal text-sm font-bold p-1.5"><i class="fa-solid fa-xmark text-base"></i></button>
+            </div>
+            <form onsubmit="handleEditStudentName(event)" class="space-y-4">
+                <div>
+                    <label class="block text-[11px] font-bold text-pastel-grey uppercase tracking-wider mb-1.5">Nama Baharu Pelajar</label>
+                    <input type="text" id="editStudentNameInput" placeholder="Masukkan nama baharu..." required class="w-full bg-pastel-bg border border-pastel-border rounded-2xl px-4 py-3 text-xs font-bold text-pastel-charcoal focus:outline-none focus:ring-2 focus:ring-pastel-lavender">
+                </div>
+                <div class="flex justify-end gap-2.5 pt-2">
+                    <button type="button" onclick="closeEditStudentModal()" class="px-4 py-2.5 rounded-2xl font-bold text-xs bg-pastel-bg hover:bg-pastel-border text-pastel-charcoal transition-all">Batal</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-2xl font-extrabold text-xs bg-pastel-lavender hover:bg-pastel-lavenderDark text-pastel-charcoal transition-all shadow-xs">Simpan Perubahan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: CUSTOM CONFIRMATION -->
+    <div id="customConfirmModal" class="fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-pastel-charcoal/40 backdrop-blur-sm px-3 py-6 sm:p-4 hidden overflow-y-auto">
+        <div class="bg-white rounded-3xl shadow-2xl border border-pastel-border w-full max-w-md p-5 sm:p-8 my-auto relative">
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-10 h-10 rounded-2xl bg-pastel-pink text-rose-900 flex items-center justify-center text-base shrink-0">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <h3 id="confirmModalTitle" class="text-sm font-extrabold text-pastel-charcoal">Pengesahan Tindakan</h3>
+            </div>
+            <p id="confirmModalMessage" class="text-xs text-pastel-grey font-medium leading-relaxed mb-6">Adakah anda pasti ingin meneruskan tindakan ini?</p>
+            <div class="flex justify-end gap-2.5">
+                <button type="button" onclick="closeCustomConfirm()" class="px-4 py-2.5 rounded-2xl font-bold text-xs bg-pastel-bg hover:bg-pastel-border text-pastel-charcoal transition-all">Batal</button>
+                <button type="button" id="confirmModalActionBtn" class="px-5 py-2.5 rounded-2xl font-extrabold text-xs bg-rose-500 hover:bg-rose-600 text-white transition-all shadow-xs">Ya, Teruskan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: EDIT DAILY RECORD -->
+    <div id="dayModal" class="fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-pastel-charcoal/30 backdrop-blur-sm px-3 py-6 sm:p-4 hidden overflow-y-auto">
+        <div class="bg-white rounded-3xl shadow-2xl border border-pastel-border w-full max-w-md p-5 sm:p-8 my-auto relative">
+            <div class="flex justify-between items-center mb-5 pb-3 border-b border-pastel-border">
+                <div>
+                    <h3 id="modalStudentNameTitle" class="text-sm font-extrabold text-pastel-charcoal">Nama Pelajar</h3>
+                    <p id="modalDayDateSubtitle" class="text-[11px] text-pastel-grey font-bold mt-0.5">Hari ke-1</p>
+                </div>
+                <button onclick="closeDayModal()" class="text-pastel-grey hover:text-pastel-charcoal text-sm font-bold p-1.5"><i class="fa-solid fa-xmark text-base"></i></button>
+            </div>
+
+            <form onsubmit="handleSaveDayRecord(event)" class="space-y-4">
+                <div>
+                    <label class="block text-[11px] font-bold text-pastel-grey uppercase tracking-wider mb-1.5">Status Harian</label>
+                    <select id="modalStatusSelect" onchange="onModalStatusChange(this.value)" class="w-full bg-pastel-bg border border-pastel-border rounded-2xl px-4 py-3 text-xs font-bold text-pastel-charcoal focus:outline-none focus:ring-2 focus:ring-pastel-lavender">
+                        <option value="Hadir">Hadir</option>
+                        <option value="Tidak Hadir">Tidak Hadir</option>
+                        <option value="Cuti Umum">Cuti Umum (Public Holiday)</option>
+                        <option value="Cuti Peristiwa">Cuti Peristiwa</option>
+                        <option value="">Kosongkan Rekod (Padam Kotak)</option>
+                    </select>
+                </div>
+
+                <div id="modalBookFieldsGroup" class="space-y-4">
+                    <div id="modalBookSelectionContainer"></div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-pastel-grey uppercase tracking-wider mb-1.5">Muka Surat</label>
+                        <input type="text" id="modalPageInput" placeholder="Contoh: 12 atau Tamat" class="w-full bg-pastel-bg border border-pastel-border rounded-2xl px-4 py-3 text-xs font-bold text-pastel-charcoal focus:outline-none focus:ring-2 focus:ring-pastel-lavender">
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-2.5 pt-2">
+                    <button type="button" onclick="closeDayModal()" class="px-4 py-2.5 rounded-2xl font-bold text-xs bg-pastel-bg hover:bg-pastel-border text-pastel-charcoal transition-all">Batal</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-2xl font-extrabold text-xs bg-pastel-lavender hover:bg-pastel-lavenderDark text-pastel-charcoal transition-all shadow-xs">Kemas Kini Kotak</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: FINAL REPORT -->
+    <div id="finalReportModal" class="fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-pastel-charcoal/30 backdrop-blur-sm px-3 py-6 sm:p-4 hidden overflow-y-auto">
+        <div class="bg-white rounded-3xl shadow-2xl border border-pastel-border w-full max-w-4xl p-5 sm:p-8 max-h-[90vh] flex flex-col my-auto">
+            <div class="flex justify-between items-center mb-5 pb-3 border-b border-pastel-border shrink-0">
+                <h3 class="text-sm font-extrabold text-pastel-charcoal flex items-center gap-2">
+                    <i class="fa-solid fa-chart-pie text-pastel-charcoal"></i> Laporan Akhir Kelas & Rumusan Pencapaian
+                </h3>
+                <button onclick="closeFinalReportModal()" class="text-pastel-grey hover:text-pastel-charcoal text-sm font-bold p-1.5"><i class="fa-solid fa-xmark text-base"></i></button>
+            </div>
+            <div id="finalReportContent" class="overflow-y-auto flex-grow space-y-6 pr-2"></div>
+            <div class="pt-4 border-t border-pastel-border flex justify-end shrink-0">
+                <button onclick="closeFinalReportModal()" class="px-5 py-2.5 bg-pastel-bg hover:bg-pastel-border text-pastel-charcoal font-bold text-xs rounded-2xl transition-all">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: EXPORT / SAVE PDF MONTHLY RECORD SHEET -->
+    <div id="exportReportModal" class="fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-pastel-charcoal/30 backdrop-blur-sm px-3 py-6 sm:p-4 hidden overflow-y-auto">
+        <div class="bg-white rounded-3xl shadow-2xl border border-pastel-border w-full max-w-6xl p-5 sm:p-8 max-h-[92vh] flex flex-col my-auto">
+            <div class="flex flex-wrap justify-between items-center gap-2.5 mb-4 sm:mb-5 pb-3 border-b border-pastel-border shrink-0">
+                <h3 class="text-xs sm:text-sm font-extrabold text-pastel-charcoal flex items-center gap-2">
+                    <i class="fa-solid fa-file-pdf text-rose-600"></i> Paparan Rekod Sebulan & Pengesahan Rasmi
+                </h3>
+                <div class="flex items-center gap-2 flex-wrap w-full sm:w-auto justify-end">
+                    <button id="downloadPdfDeviceBtn" onclick="downloadMonthlyPdfToDevice()" class="px-3 sm:px-4 py-2 sm:py-2.5 bg-pastel-lavender hover:bg-pastel-lavenderDark text-pastel-charcoal font-extrabold text-xs rounded-2xl transition-all flex items-center gap-1.5 shadow-xs">
+                        <i class="fa-solid fa-download"></i> Simpan PDF
+                    </button>
+                    <button onclick="window.print()" class="px-3 sm:px-4 py-2 sm:py-2.5 bg-pastel-bg hover:bg-pastel-border text-pastel-charcoal font-bold text-xs rounded-2xl transition-all flex items-center gap-1.5 border border-pastel-border">
+                        <i class="fa-solid fa-print"></i> Cetak
+                    </button>
+                    <button onclick="closeExportReportModal()" class="text-pastel-grey hover:text-pastel-charcoal text-sm font-bold p-1.5"><i class="fa-solid fa-xmark text-base"></i></button>
+                </div>
+            </div>
+            <div id="exportReportContent" class="overflow-y-auto flex-grow space-y-6 pr-1"></div>
+            <div class="pt-4 border-t border-pastel-border flex justify-end shrink-0">
+                <button onclick="closeExportReportModal()" class="px-5 py-2.5 bg-pastel-bg hover:bg-pastel-border text-pastel-charcoal font-bold text-xs rounded-2xl transition-all">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: LEADER VERIFICATION WITH SIGNATURE -->
+    <div id="leaderVerificationModal" class="fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-pastel-charcoal/30 backdrop-blur-sm px-3 py-6 sm:p-4 hidden overflow-y-auto">
+        <div class="bg-white rounded-3xl shadow-2xl border border-pastel-border w-full max-w-lg p-5 sm:p-8 max-h-[90vh] overflow-y-auto my-auto">
+            <div class="flex justify-between items-center mb-5 pb-3 border-b border-pastel-border">
+                <h3 class="text-sm font-extrabold text-pastel-charcoal flex items-center gap-2">
+                    <i class="fa-solid fa-shield-check text-pastel-charcoal"></i> Pengesahan Report Bulanan (Leader)
+                </h3>
+                <button onclick="closeLeaderVerificationModal()" class="text-pastel-grey hover:text-pastel-charcoal text-sm font-bold p-1.5"><i class="fa-solid fa-xmark text-base"></i></button>
+            </div>
+            <div id="leaderVerificationBody" class="space-y-4"></div>
+        </div>
+    </div>
+
+    <!-- MODAL: ADD NEW TEACHER NAME -->
+    <div id="addTeacherModal" class="fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-pastel-charcoal/40 backdrop-blur-sm px-3 py-6 sm:p-4 hidden overflow-y-auto">
+        <div class="bg-white rounded-3xl shadow-2xl border border-pastel-border w-full max-w-md p-5 sm:p-8 my-auto relative">
+            <div class="flex justify-between items-center mb-5 pb-3 border-b border-pastel-border">
+                <div>
+                    <h3 class="text-sm font-extrabold text-pastel-charcoal flex items-center gap-2">
+                        <i class="fa-solid fa-chalkboard-user text-pastel-charcoal"></i> Tambah Nama Guru Baharu
+                    </h3>
+                    <p class="text-[11px] text-pastel-grey font-bold mt-0.5">Nama akan disimpan ke senarai & disegerak ke semua peranti</p>
+                </div>
+                <button onclick="closeAddTeacherModal()" class="text-pastel-grey hover:text-pastel-charcoal text-sm font-bold p-1.5"><i class="fa-solid fa-xmark text-base"></i></button>
+            </div>
+
+            <form onsubmit="handleAddNewTeacher(event)" class="space-y-4">
+                <div>
+                    <label class="block text-[11px] font-bold text-pastel-grey uppercase tracking-wider mb-1.5">Nama Guru (Contoh: Cikgu Aisyah)</label>
+                    <input type="text" id="newTeacherNameInput" placeholder="Masukkan nama guru..." required class="w-full bg-pastel-bg border border-pastel-border rounded-2xl px-4 py-3 text-xs font-bold text-pastel-charcoal focus:outline-none focus:ring-2 focus:ring-pastel-lavender">
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-bold text-pastel-grey uppercase tracking-wider mb-1.5">Kelas Buku Membaca (Pilihan)</label>
+                    <select id="newTeacherClassSelect" class="w-full bg-pastel-bg border border-pastel-border rounded-2xl px-4 py-3 text-xs font-bold text-pastel-charcoal focus:outline-none focus:ring-2 focus:ring-pastel-lavender">
+                        <option value="">Semua Kelas (Default)</option>
+                        <option value="4 Abu Bakar">4 Abu Bakar sahaja</option>
+                        <option value="5 Ali Abi Talib">5 Ali Abi Talib sahaja</option>
+                        <option value="5 Uthman Affan">5 Uthman Affan sahaja</option>
+                        <option value="6 Umar Khattab">6 Umar Khattab sahaja</option>
+                    </select>
+                </div>
+
+                <div class="bg-pastel-mint/40 border border-pastel-border rounded-2xl p-3.5 flex items-center justify-between">
+                    <span class="text-[11px] font-bold text-pastel-charcoal"><i class="fa-solid fa-key text-emerald-700 mr-1.5"></i> Kata Laluan Ditetapkan:</span>
+                    <span class="bg-white border border-pastel-border px-3 py-1 rounded-xl text-xs font-extrabold text-pastel-charcoal tracking-widest">12345</span>
+                </div>
+
+                <div class="flex justify-end gap-2.5 pt-1">
+                    <button type="button" onclick="closeAddTeacherModal()" class="px-4 py-2.5 rounded-2xl font-bold text-xs bg-pastel-bg hover:bg-pastel-border text-pastel-charcoal transition-all">Batal</button>
+                    <button type="submit" class="px-5 py-2.5 rounded-2xl font-extrabold text-xs bg-pastel-lavender hover:bg-pastel-lavenderDark text-pastel-charcoal transition-all shadow-xs">Simpan Nama Guru</button>
+                </div>
+            </form>
+
+            <!-- Custom Added Teachers List -->
+            <div id="customTeachersListSection" class="mt-6 pt-4 border-t border-pastel-border hidden">
+                <div class="text-[10px] font-extrabold text-pastel-grey uppercase tracking-wider mb-2">Senarai Nama Guru Tambahan</div>
+                <div id="customTeachersListContainer" class="space-y-1.5 max-h-36 overflow-y-auto pr-1"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: ADD CUSTOM CLASS -->
+    <div id="addClassModal" class="fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-pastel-charcoal/40 backdrop-blur-sm px-3 py-6 sm:p-4 hidden overflow-y-auto">
+        <div class="bg-white rounded-3xl shadow-2xl border border-pastel-border w-full max-w-md p-5 sm:p-8 my-auto relative">
+            <div class="flex justify-between items-center mb-5 pb-3 border-b border-pastel-border">
+                <div>
+                    <h3 id="addClassModalTitle" class="text-sm font-extrabold text-pastel-charcoal flex items-center gap-2">
+                        <i class="fa-solid fa-folder-plus text-pastel-charcoal"></i> Tambah Kelas Baharu
+                    </h3>
+                    <p id="addClassModalSubtitle" class="text-[11px] text-pastel-grey font-bold mt-0.5">Modul: Buku Membaca</p>
+                </div>
+                <button onclick="closeAddClassModal()" class="text-pastel-grey hover:text-pastel-charcoal text-sm font-bold p-1.5"><i class="fa-solid fa-xmark text-base"></i></button>
+            </div>
+
+            <form onsubmit="handleAddNewClass(event)" class="space-y-4">
+                <div>
+                    <label id="addClassInputLabel" class="block text-[11px] font-bold text-pastel-grey uppercase tracking-wider mb-1.5">Nama Kelas Baharu</label>
+                    <input type="text" id="newClassNameInput" placeholder="Contoh: 4 Al-Ghazali / Tahfiz Pagi" required class="w-full bg-pastel-bg border border-pastel-border rounded-2xl px-4 py-3 text-xs font-bold text-pastel-charcoal focus:outline-none focus:ring-2 focus:ring-pastel-lavender">
+                </div>
+
+                <div class="flex justify-end gap-2.5 pt-1">
+                    <button type="button" onclick="closeAddClassModal()" class="px-4 py-2.5 rounded-2xl font-bold text-xs bg-pastel-bg hover:bg-pastel-border text-pastel-charcoal transition-all">Batal</button>
+                    <button type="submit" id="addClassSubmitBtn" class="px-5 py-2.5 rounded-2xl font-extrabold text-xs bg-pastel-lavender hover:bg-pastel-lavenderDark text-pastel-charcoal transition-all shadow-xs">Simpan Kelas</button>
+                </div>
+            </form>
+
+            <!-- Custom Added Classes List -->
+            <div id="customClassesListSection" class="mt-6 pt-4 border-t border-pastel-border hidden">
+                <div id="customClassesListTitle" class="text-[10px] font-extrabold text-pastel-grey uppercase tracking-wider mb-2">Senarai Tambahan Modul Ini</div>
+                <div id="customClassesListContainer" class="space-y-1.5 max-h-36 overflow-y-auto pr-1"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toastNotification" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:bottom-6 sm:max-w-md z-50 bg-pastel-charcoal text-white px-4 sm:px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3 text-xs font-bold transition-all transform translate-y-20 opacity-0 pointer-events-none border border-stone-700">
+        <i id="toastIcon" class="fa-solid fa-circle-check text-pastel-lavender text-base shrink-0"></i>
+        <span id="toastMessage" class="leading-snug">Rekod berjaya disimpan!</span>
+    </div>
+
+    <!-- APPLICATION SCRIPT -->
+    <script>
+        const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzFjCTV60Vq73VnSByF6rR97yoJO88UIFZs5OpHS05hbdkO6vkW2Su0I5g-fe9uxH2HJQ/exec";
+        const LOCAL_STORAGE_KEY = "alfa_kidz_pastel_dashboard_db_v2";
+        const CUSTOM_TEACHERS_KEY = "alfa_kidz_custom_teachers_v1";
+        const CUSTOM_CLASSES_KEY = "alfa_kidz_custom_classes_v1";
+
+        const DEFAULT_TEACHERS = [
+            "Cikgu Farhanna",
+            "Cikgu Hanis",
+            "Cikgu Mimi",
+            "Cikgu Syaza",
+            "Cikgu Laila"
+        ];
+
+        const CLASSES_BY_MODULE = {
+            roketkidz: ["4 Abu Bakar", "5 Ali Abi Talib", "5 Uthman Affan", "6 Umar Khattab"],
+            tuisyen: ["Semua Pelajar"],
+            mengaji: ["Semua Pelajar"]
+        };
+
+        const TEACHER_ROKETKIDZ_CLASSES = {
+            "cikgu mimi": ["4 Abu Bakar"],
+            "cikgu syaza": ["4 Abu Bakar"],
+            "cikgu hanis": ["6 Umar Khattab"],
+            "cikgu laila": ["5 Uthman Affan"]
+        };
+
+        const MONTHS = [
+            "Januari", "Februari", "Mac", "April", "Mei", "Jun",
+            "Julai", "Ogos", "September", "Oktober", "November", "Disember"
+        ];
+
+        const AVAILABLE_YEARS = [2025, 2026, 2027, 2028, 2029, 2030];
+
+        const ALL_READING_TYPES = [
+            { id: 'roketkidz', name: 'Buku Membaca', icon: 'fa-book-open-reader' },
+            { id: 'tuisyen', name: 'Tuisyen Pantas Baca', icon: 'fa-bolt' },
+            { id: 'mengaji', name: 'Rekod Mengaji', icon: 'fa-book-quran' }
+        ];
+
+        const ROKETKIDZ_BOOKS = ["Buku 1", "Buku 2", "Buku 3", "Buku 4", "Buku 5", "Buku Cerita", "Read Easy", "Jawi"];
+        const MENGAJI_BOOKS = ["Iqra 1", "Iqra 2", "Iqra 3", "Iqra 4", "Iqra 5", "Iqra 6", "Al-Quran"];
+
+        let currentUserRole = null;
+        let currentTeacherName = null;
+        let selectedViewTeacher = 'Cikgu Farhanna';
+        let currentReadingType = 'roketkidz';
+        let currentClass = '4 Abu Bakar';
+        let currentMonth = 11; // Disember
+        let currentYear = 2026;
+        let isSidebarCollapsed = false;
+        let studentSearchQuery = '';
+
+        let activeEditingCell = null;
+        let editingStudentId = null;
+        let pendingConfirmCallback = null;
+        let verificationTarget = null;
+        let signaturePadCtx = null;
+        let isDrawing = false;
+        let appDatabase = { byTeacher: {}, _migratedToByTeacher: true };
+        let customTeachers = [];
+        let customClasses = [];
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadCustomTeachers();
+            loadCustomClasses();
+            loadDatabase();
+            populateTeacherSelectDropdown();
+            updateCurrentDateHeader();
+            syncFromGoogleSheets(false);
+        });
+
+        // --- GROUP LABEL HELPERS (HANYA BUKU MEMBACA ADA KELAS; TUISYEN & MENGAJI TIADA UMUR/KELAS) ---
+        function hasClassGrouping(rtId) {
+            return rtId === 'roketkidz';
+        }
+
+        function getGroupLabel(rtId) {
+            return hasClassGrouping(rtId) ? 'Kelas' : '';
+        }
+
+        function formatGroupValue(rtId, val) {
+            if (!hasClassGrouping(rtId)) {
+                const rtObj = ALL_READING_TYPES.find(x => x.id === rtId);
+                return rtObj ? rtObj.name : 'Semua Pelajar';
+            }
+            return val;
+        }
+
+        function getAllTeacherNamesList() {
+            const list = [...DEFAULT_TEACHERS];
+            const seen = new Set(list.map(t => t.toLowerCase()));
+            customTeachers.forEach(item => {
+                if (item && item.name && !seen.has(item.name.toLowerCase())) {
+                    seen.add(item.name.toLowerCase());
+                    list.push(item.name);
+                }
+            });
+            return list;
+        }
+
+        function getActiveDataTeacher() {
+            if (currentUserRole === 'guru' && currentTeacherName) {
+                return currentTeacherName;
+            }
+            const allTeachers = getAllTeacherNamesList();
+            if (!allTeachers.includes(selectedViewTeacher)) {
+                selectedViewTeacher = allTeachers[0] || 'Cikgu Farhanna';
+            }
+            return selectedViewTeacher;
+        }
+
+        function getClassDataNode(rtId, year, month, clsName, teacherName = null) {
+            const teacher = teacherName || getActiveDataTeacher();
+            if (!appDatabase || typeof appDatabase !== 'object') appDatabase = {};
+            if (!appDatabase.byTeacher || typeof appDatabase.byTeacher !== 'object') {
+                appDatabase.byTeacher = {};
+            }
+            if (!appDatabase.byTeacher[teacher]) appDatabase.byTeacher[teacher] = {};
+            if (!appDatabase.byTeacher[teacher][rtId]) appDatabase.byTeacher[teacher][rtId] = {};
+            if (!appDatabase.byTeacher[teacher][rtId][year]) appDatabase.byTeacher[teacher][rtId][year] = {};
+            if (!appDatabase.byTeacher[teacher][rtId][year][month]) appDatabase.byTeacher[teacher][rtId][year][month] = {};
+            if (!appDatabase.byTeacher[teacher][rtId][year][month][clsName]) {
+                appDatabase.byTeacher[teacher][rtId][year][month][clsName] = {
+                    students: [],
+                    records: {},
+                    lock: { status: false, date: '', leader: '', signature: '' }
+                };
+            }
+            const node = appDatabase.byTeacher[teacher][rtId][year][month][clsName];
+            if (!Array.isArray(node.students)) node.students = [];
+            if (!node.records || typeof node.records !== 'object') node.records = {};
+            if (!node.lock || typeof node.lock !== 'object') {
+                node.lock = { status: false, date: '', leader: '', signature: '' };
+            }
+            return node;
+        }
+
+        function migrateLegacyDatabaseIfNeeded() {
+            if (!appDatabase || typeof appDatabase !== 'object') appDatabase = {};
+            if (!appDatabase.byTeacher || typeof appDatabase.byTeacher !== 'object') {
+                appDatabase.byTeacher = {};
+            }
+            if (!appDatabase._migratedToByTeacher) {
+                ALL_READING_TYPES.forEach(rt => {
+                    const modObj = appDatabase[rt.id];
+                    if (!modObj || typeof modObj !== 'object') return;
+                    Object.keys(modObj).forEach(yr => {
+                        const yrObj = modObj[yr];
+                        if (!yrObj || typeof yrObj !== 'object') return;
+                        Object.keys(yrObj).forEach(mo => {
+                            const moObj = yrObj[mo];
+                            if (!moObj || typeof moObj !== 'object') return;
+                            Object.keys(moObj).forEach(cls => {
+                                const clsObj = moObj[cls];
+                                const hasContent = clsObj && (
+                                    (Array.isArray(clsObj.students) && clsObj.students.length > 0) ||
+                                    (clsObj.records && Object.keys(clsObj.records).length > 0) ||
+                                    (clsObj.lock && clsObj.lock.status)
+                                );
+                                if (hasContent) {
+                                    let owner = 'Cikgu Syaza';
+                                    if (rt.id === 'roketkidz' && cls === '6 Umar Khattab') {
+                                        owner = 'Cikgu Hanis';
+                                    } else if (rt.id === 'roketkidz' && cls === '5 Uthman Affan') {
+                                        owner = 'Cikgu Laila';
+                                    }
+                                    const targetNode = getClassDataNode(rt.id, yr, mo, cls, owner);
+                                    if (targetNode.students.length === 0 && Object.keys(targetNode.records).length === 0) {
+                                        targetNode.students = Array.isArray(clsObj.students) ? clsObj.students : [];
+                                        targetNode.records = clsObj.records || {};
+                                        targetNode.lock = clsObj.lock || { status: false, date: '', leader: '', signature: '' };
+                                    }
+                                }
+                            });
+                        });
+                    });
+                });
+
+                appDatabase._migratedToByTeacher = true;
+            }
+
+            // Gabungkan rekod lama Tuisyen (4thn/5thn/6thn) & Mengaji (Iqra/Al-Quran) ke 'Semua Pelajar'
+            ['tuisyen', 'mengaji'].forEach(rtId => {
+                Object.keys(appDatabase.byTeacher).forEach(teacher => {
+                    const modObj = appDatabase.byTeacher[teacher]?.[rtId];
+                    if (!modObj || typeof modObj !== 'object') return;
+                    Object.keys(modObj).forEach(yr => {
+                        const yrObj = modObj[yr];
+                        if (!yrObj || typeof yrObj !== 'object') return;
+                        Object.keys(yrObj).forEach(mo => {
+                            const moObj = yrObj[mo];
+                            if (!moObj || typeof moObj !== 'object') return;
+                            const unifiedNode = getClassDataNode(rtId, yr, mo, 'Semua Pelajar', teacher);
+                            const existingIds = new Set(unifiedNode.students.map(s => s.id));
+
+                            Object.keys(moObj).forEach(oldCls => {
+                                if (oldCls === 'Semua Pelajar') return;
+                                const oldNode = moObj[oldCls];
+                                if (!oldNode || typeof oldNode !== 'object') return;
+
+                                if (Array.isArray(oldNode.students)) {
+                                    oldNode.students.forEach(st => {
+                                        if (st && st.id && !existingIds.has(st.id)) {
+                                            existingIds.add(st.id);
+                                            unifiedNode.students.push(st);
+                                        }
+                                    });
+                                }
+                                if (oldNode.records && typeof oldNode.records === 'object') {
+                                    Object.keys(oldNode.records).forEach(stId => {
+                                        if (!unifiedNode.records[stId]) {
+                                            unifiedNode.records[stId] = oldNode.records[stId];
+                                        } else {
+                                            Object.assign(unifiedNode.records[stId], oldNode.records[stId]);
+                                        }
+                                    });
+                                }
+                                if (oldNode.lock && oldNode.lock.status && !unifiedNode.lock.status) {
+                                    unifiedNode.lock = oldNode.lock;
+                                }
+                                delete moObj[oldCls];
+                            });
+                        });
+                    });
+                });
+            });
+        }
+
+        function loadCustomClasses() {
+            const saved = localStorage.getItem(CUSTOM_CLASSES_KEY);
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    if (Array.isArray(parsed)) customClasses = parsed;
+                } catch (e) {
+                    customClasses = [];
+                }
+            }
+        }
+
+        function saveCustomClassesToStorage() {
+            localStorage.setItem(CUSTOM_CLASSES_KEY, JSON.stringify(customClasses));
+            if (appDatabase && typeof appDatabase === 'object') {
+                appDatabase._customClasses = customClasses;
+            }
+        }
+
+        function getClassesForModule(rtId, teacherName = null) {
+            if (!hasClassGrouping(rtId)) {
+                return ["Semua Pelajar"];
+            }
+            const activeTeacher = teacherName || getActiveDataTeacher();
+            const base = [...(CLASSES_BY_MODULE[rtId] || CLASSES_BY_MODULE.roketkidz)];
+            const seen = new Set(base.map(c => c.toLowerCase()));
+            customClasses.forEach(item => {
+                const belongsToTeacher = !item.createdBy || item.createdBy.toLowerCase() === activeTeacher.toLowerCase();
+                if (item && item.module === rtId && item.name && belongsToTeacher && !seen.has(item.name.toLowerCase())) {
+                    seen.add(item.name.toLowerCase());
+                    base.push(item.name);
+                }
+            });
+            return base;
+        }
+
+        function getVisibleClassesForModule(rtId, teacherName = null) {
+            if (!hasClassGrouping(rtId)) {
+                return ["Semua Pelajar"];
+            }
+            const activeTeacher = teacherName || getActiveDataTeacher();
+            const baseClasses = getClassesForModule(rtId, activeTeacher);
+            if (rtId === 'roketkidz' && activeTeacher) {
+                const key = activeTeacher.trim().toLowerCase();
+                const teacherCustomAdded = customClasses
+                    .filter(item => item && item.module === 'roketkidz' && item.createdBy && item.createdBy.toLowerCase() === key)
+                    .map(item => item.name);
+
+                if (TEACHER_ROKETKIDZ_CLASSES[key]) {
+                    const combined = [...TEACHER_ROKETKIDZ_CLASSES[key]];
+                    teacherCustomAdded.forEach(c => {
+                        if (!combined.includes(c)) combined.push(c);
+                    });
+                    return combined;
+                }
+                const customEntry = customTeachers.find(t => t.name.trim().toLowerCase() === key);
+                if (customEntry && customEntry.roketkidzClass) {
+                    const combined = [customEntry.roketkidzClass];
+                    teacherCustomAdded.forEach(c => {
+                        if (!combined.includes(c)) combined.push(c);
+                    });
+                    return combined;
+                }
+            }
+            return baseClasses;
+        }
+
+        function loadCustomTeachers() {
+            const saved = localStorage.getItem(CUSTOM_TEACHERS_KEY);
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    if (Array.isArray(parsed)) {
+                        customTeachers = parsed;
+                    }
+                } catch (e) {
+                    customTeachers = [];
+                }
+            }
+        }
+
+        function saveCustomTeachersToStorage() {
+            localStorage.setItem(CUSTOM_TEACHERS_KEY, JSON.stringify(customTeachers));
+            if (appDatabase && typeof appDatabase === 'object') {
+                appDatabase._customTeachers = customTeachers;
+            }
+        }
+
+        function populateTeacherSelectDropdown(selectedValue = '') {
+            const selectEl = document.getElementById('loginTeacherName');
+            if (!selectEl) return;
+
+            const currentVal = selectedValue || selectEl.value;
+            const allTeachers = getAllTeacherNamesList();
+
+            selectEl.innerHTML = `<option value="">-- Sila Pilih Nama Guru --</option>` +
+                allTeachers.map(name => `<option value="${escapeHtml(name)}" ${name === currentVal ? 'selected' : ''}>${escapeHtml(name)}</option>`).join('');
+        }
+
+        function openAddTeacherModal() {
+            document.getElementById('newTeacherNameInput').value = '';
+            document.getElementById('newTeacherClassSelect').value = '';
+            renderCustomTeachersListInModal();
+            document.getElementById('addTeacherModal').classList.remove('hidden');
+            setTimeout(() => {
+                const inp = document.getElementById('newTeacherNameInput');
+                if (inp) inp.focus();
+            }, 50);
+        }
+
+        function closeAddTeacherModal() {
+            document.getElementById('addTeacherModal').classList.add('hidden');
+        }
+
+        function renderCustomTeachersListInModal() {
+            const section = document.getElementById('customTeachersListSection');
+            const container = document.getElementById('customTeachersListContainer');
+            if (!section || !container) return;
+
+            if (customTeachers.length === 0) {
+                section.classList.add('hidden');
+                return;
+            }
+
+            section.classList.remove('hidden');
+            container.innerHTML = customTeachers.map((t, idx) => `
+                <div class="flex items-center justify-between bg-pastel-bg border border-pastel-border px-3 py-2 rounded-xl text-xs">
+                    <div>
+                        <span class="font-extrabold text-pastel-charcoal">${escapeHtml(t.name)}</span>
+                        <span class="text-[10px] text-pastel-grey font-bold ml-1.5">(${t.roketkidzClass ? escapeHtml(t.roketkidzClass) : 'Semua Kelas'})</span>
+                    </div>
+                    <button type="button" onclick="deleteCustomTeacher(${idx})" class="text-rose-500 hover:text-rose-700 p-1 rounded-lg transition-all" title="Padam Nama Guru">
+                        <i class="fa-solid fa-trash-can"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function handleAddNewTeacher(e) {
+            e.preventDefault();
+            const rawName = document.getElementById('newTeacherNameInput').value.trim();
+            const chosenClass = document.getElementById('newTeacherClassSelect').value;
+
+            if (!rawName) return;
+
+            const existingAll = [
+                ...DEFAULT_TEACHERS.map(n => n.toLowerCase()),
+                ...customTeachers.map(t => t.name.toLowerCase())
+            ];
+
+            if (existingAll.includes(rawName.toLowerCase())) {
+                showToast(`Nama "${rawName}" sudah wujud dalam senarai guru.`, "error");
+                return;
+            }
+
+            customTeachers.push({
+                name: rawName,
+                roketkidzClass: chosenClass || ''
+            });
+
+            saveCustomTeachersToStorage();
+            saveDatabaseToStorage();
+            populateTeacherSelectDropdown(rawName);
+            renderCustomTeachersListInModal();
+            closeAddTeacherModal();
+
+            const passInput = document.getElementById('loginTeacherPassword');
+            if (passInput) passInput.focus();
+
+            showToast(`Nama "${rawName}" berjaya ditambah! (Kata laluan: 12345)`);
+        }
+
+        function deleteCustomTeacher(index) {
+            const target = customTeachers[index];
+            if (!target) return;
+
+            openCustomConfirm(
+                "Padam Nama Guru",
+                `Adakah anda pasti ingin memadam nama "${target.name}" daripada senarai log masuk?`,
+                () => {
+                    customTeachers.splice(index, 1);
+                    saveCustomTeachersToStorage();
+                    saveDatabaseToStorage();
+                    populateTeacherSelectDropdown();
+                    renderCustomTeachersListInModal();
+                    showToast(`Nama "${target.name}" telah dipadam.`);
+                }
+            );
+        }
+
+        // --- ADD CUSTOM CLASS MODAL ---
+        function openAddClassModal() {
+            if (!canManageStudentList()) {
+                showToast("Hanya Guru dan Leader boleh menambah kelas baharu.", "error");
+                return;
+            }
+            if (!hasClassGrouping(currentReadingType)) {
+                return;
+            }
+            const rtObj = ALL_READING_TYPES.find(x => x.id === currentReadingType);
+            const titleEl = document.getElementById('addClassModalTitle');
+            const subEl = document.getElementById('addClassModalSubtitle');
+            const labelEl = document.getElementById('addClassInputLabel');
+            const inpEl = document.getElementById('newClassNameInput');
+            const submitEl = document.getElementById('addClassSubmitBtn');
+            const listTitleEl = document.getElementById('customClassesListTitle');
+
+            titleEl.innerHTML = `<i class="fa-solid fa-folder-plus text-pastel-charcoal"></i> Tambah Kelas Baharu`;
+            subEl.textContent = `Modul: ${rtObj ? rtObj.name : ''} • Guru: ${getActiveDataTeacher()}`;
+            labelEl.textContent = "Nama Kelas Baharu";
+            inpEl.placeholder = "Contoh: 4 Al-Ghazali / Tahfiz Pagi";
+            submitEl.textContent = "Simpan Kelas";
+            listTitleEl.textContent = "Senarai Kelas Tambahan Anda";
+
+            inpEl.value = '';
+            renderCustomClassesListInModal();
+            document.getElementById('addClassModal').classList.remove('hidden');
+            setTimeout(() => inpEl.focus(), 50);
+        }
+
+        function closeAddClassModal() {
+            document.getElementById('addClassModal').classList.add('hidden');
+        }
+
+        function renderCustomClassesListInModal() {
+            const section = document.getElementById('customClassesListSection');
+            const container = document.getElementById('customClassesListContainer');
+            if (!section || !container) return;
+
+            const activeTeacher = getActiveDataTeacher().toLowerCase();
+            const filtered = customClasses
+                .map((item, idx) => ({ ...item, originalIndex: idx }))
+                .filter(item => item.module === currentReadingType && (!item.createdBy || item.createdBy.toLowerCase() === activeTeacher));
+
+            if (filtered.length === 0) {
+                section.classList.add('hidden');
+                return;
+            }
+
+            section.classList.remove('hidden');
+            container.innerHTML = filtered.map(item => `
+                <div class="flex items-center justify-between bg-pastel-bg border border-pastel-border px-3 py-2 rounded-xl text-xs">
+                    <span class="font-extrabold text-pastel-charcoal">${escapeHtml(item.name)}</span>
+                    <button type="button" onclick="deleteCustomClass(${item.originalIndex})" class="text-rose-500 hover:text-rose-700 p-1 rounded-lg transition-all" title="Padam">
+                        <i class="fa-solid fa-trash-can"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function handleAddNewClass(e) {
+            e.preventDefault();
+            const rawName = document.getElementById('newClassNameInput').value.trim();
+            if (!rawName) return;
+
+            const activeTeacher = getActiveDataTeacher();
+            const existingClasses = getClassesForModule(currentReadingType, activeTeacher).map(c => c.toLowerCase());
+            if (existingClasses.includes(rawName.toLowerCase())) {
+                showToast(`Kelas "${rawName}" sudah wujud dalam modul ini.`, "error");
+                return;
+            }
+
+            customClasses.push({
+                module: currentReadingType,
+                name: rawName,
+                createdBy: activeTeacher
+            });
+
+            currentClass = rawName;
+            saveCustomClassesToStorage();
+            ensureStructure();
+            saveDatabaseToStorage();
+            populateSidebarSelectors();
+            renderCustomClassesListInModal();
+            closeAddClassModal();
+            renderActiveWorkspace();
+            showToast(`Kelas "${rawName}" berjaya ditambah!`);
+        }
+
+        function deleteCustomClass(originalIndex) {
+            const target = customClasses[originalIndex];
+            if (!target) return;
+
+            openCustomConfirm(
+                "Padam Kelas",
+                `Adakah anda pasti ingin memadam kelas "${target.name}" daripada senarai?`,
+                () => {
+                    customClasses.splice(originalIndex, 1);
+                    saveCustomClassesToStorage();
+                    saveDatabaseToStorage();
+
+                    const visible = getVisibleClassesForModule(currentReadingType);
+                    if (!visible.includes(currentClass)) {
+                        currentClass = visible[0];
+                    }
+                    populateSidebarSelectors();
+                    renderCustomClassesListInModal();
+                    renderActiveWorkspace();
+                    showToast(`Kelas "${target.name}" telah dipadam.`);
+                }
+            );
+        }
+
+        function updateCurrentDateHeader() {
+            const dateEl = document.getElementById('headerCurrentDate');
+            if (dateEl) {
+                const now = new Date();
+                const options = { weekday: 'long', year: 'numeric', month: 'short', day: 'numeric' };
+                dateEl.textContent = now.toLocaleDateString('ms-MY', options);
+            }
+        }
+
+        function toggleSidebarCollapse() {
+            isSidebarCollapsed = !isSidebarCollapsed;
+            const sidebar = document.getElementById('mainSidebar');
+            if (!sidebar) return;
+
+            if (window.innerWidth < 1024) {
+                if (isSidebarCollapsed) {
+                    sidebar.classList.add('hidden');
+                } else {
+                    sidebar.classList.remove('hidden');
+                }
+            } else {
+                sidebar.classList.remove('hidden');
+                if (isSidebarCollapsed) {
+                    sidebar.classList.remove('lg:w-72');
+                    sidebar.classList.add('lg:w-20');
+                    document.querySelectorAll('.sidebar-label').forEach(el => el.classList.add('hidden'));
+                } else {
+                    sidebar.classList.remove('lg:w-20');
+                    sidebar.classList.add('lg:w-72');
+                    document.querySelectorAll('.sidebar-label').forEach(el => el.classList.remove('hidden'));
+                }
+            }
+        }
+
+        // --- DATABASE & GOOGLE SHEETS SYNC ---
+        function loadDatabase() {
+            const saved = localStorage.getItem(LOCAL_STORAGE_KEY);
+            if (saved) {
+                try {
+                    const parsed = JSON.parse(saved);
+                    if (parsed && typeof parsed === 'object') {
+                        appDatabase = parsed;
+                    }
+                } catch (e) {
+                    appDatabase = { byTeacher: {}, _migratedToByTeacher: true };
+                }
+            }
+            if (Array.isArray(appDatabase._customTeachers)) {
+                customTeachers = appDatabase._customTeachers;
+                localStorage.setItem(CUSTOM_TEACHERS_KEY, JSON.stringify(customTeachers));
+            }
+            if (Array.isArray(appDatabase._customClasses)) {
+                customClasses = appDatabase._customClasses;
+                localStorage.setItem(CUSTOM_CLASSES_KEY, JSON.stringify(customClasses));
+            }
+            migrateLegacyDatabaseIfNeeded();
+            ensureStructure();
+        }
+
+        function saveDatabaseToStorage() {
+            if (appDatabase && typeof appDatabase === 'object') {
+                appDatabase._customTeachers = customTeachers;
+                appDatabase._customClasses = customClasses;
+            }
+            try {
+                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appDatabase));
+            } catch (e) {
+                console.warn("LocalStorage full or unavailable:", e);
+            }
+            pushToGoogleSheets();
+        }
+
+        async function pushToGoogleSheets() {
+            if (!GOOGLE_SCRIPT_URL) return;
+            updateCloudSyncUI('syncing');
+            try {
+                await fetch(GOOGLE_SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(appDatabase)
+                });
+                updateCloudSyncUI('connected');
+            } catch (err) {
+                console.warn("Google Sheets background push warning:", err);
+                updateCloudSyncUI('offline');
+            }
+        }
+
+        async function syncFromGoogleSheets(showNotification = false) {
+            if (!GOOGLE_SCRIPT_URL) return;
+            updateCloudSyncUI('syncing');
+            try {
+                const response = await fetch(GOOGLE_SCRIPT_URL + '?t=' + Date.now(), {
+                    method: 'GET',
+                    redirect: 'follow'
+                });
+                if (response.ok) {
+                    const remoteData = await response.json();
+                    if (remoteData && typeof remoteData === 'object' && Object.keys(remoteData).length > 0) {
+                        appDatabase = remoteData;
+                        if (Array.isArray(appDatabase._customTeachers)) {
+                            customTeachers = appDatabase._customTeachers;
+                            localStorage.setItem(CUSTOM_TEACHERS_KEY, JSON.stringify(customTeachers));
+                        }
+                        if (Array.isArray(appDatabase._customClasses)) {
+                            customClasses = appDatabase._customClasses;
+                            localStorage.setItem(CUSTOM_CLASSES_KEY, JSON.stringify(customClasses));
+                        }
+                        migrateLegacyDatabaseIfNeeded();
+                        ensureStructure();
+                        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appDatabase));
+                        populateTeacherSelectDropdown();
+                        if (currentUserRole) {
+                            const visible = getVisibleClassesForModule(currentReadingType);
+                            if (!visible.includes(currentClass)) {
+                                currentClass = visible[0];
+                            }
+                            populateSidebarSelectors();
+                            renderActiveWorkspace();
+                        }
+                    }
+                    updateCloudSyncUI('connected');
+                    if (showNotification) {
+                        showToast("Data terkini berjaya dimuat turun dari Google Sheets!");
+                    }
+                } else {
+                    updateCloudSyncUI('offline');
+                    if (showNotification) {
+                        showToast("Tidak dapat menyambung ke Google Sheets buat masa ini.", "error");
+                    }
+                }
+            } catch (err) {
+                console.warn("Google Sheets fetch warning:", err);
+                updateCloudSyncUI('offline');
+                if (showNotification) {
+                    showToast("Menggunakan data tempatan (Offline / Sambungan terhad).", "error");
+                }
+            }
+        }
+
+        function updateCloudSyncUI(status) {
+            const btn = document.getElementById('cloudSyncBadgeBtn');
+            const icon = document.getElementById('cloudSyncIcon');
+            const text = document.getElementById('cloudSyncText');
+            if (!btn || !icon || !text) return;
+
+            if (status === 'syncing') {
+                btn.className = "inline-flex items-center gap-1.5 bg-pastel-yellow text-pastel-charcoal px-2.5 sm:px-3 py-1.5 rounded-2xl border border-pastel-border text-[11px] font-extrabold transition-all";
+                icon.className = "fa-solid fa-rotate fa-spin text-amber-700";
+                text.textContent = "Menyegerak...";
+            } else if (status === 'connected') {
+                btn.className = "inline-flex items-center gap-1.5 bg-pastel-mint/70 hover:bg-pastel-mint text-pastel-charcoal px-2.5 sm:px-3 py-1.5 rounded-2xl border border-pastel-border text-[11px] font-extrabold transition-all";
+                icon.className = "fa-solid fa-cloud-check text-emerald-700";
+                text.textContent = "Sheets Sync";
+            } else {
+                btn.className = "inline-flex items-center gap-1.5 bg-pastel-bg hover:bg-pastel-border text-pastel-grey px-2.5 sm:px-3 py-1.5 rounded-2xl border border-pastel-border text-[11px] font-extrabold transition-all";
+                icon.className = "fa-solid fa-cloud text-pastel-grey";
+                text.textContent = "Local Sync";
+            }
+        }
+
+        function ensureStructure() {
+            const activeTeacher = getActiveDataTeacher();
+            const visibleClasses = getVisibleClassesForModule(currentReadingType, activeTeacher);
+            if (!visibleClasses.includes(currentClass)) {
+                currentClass = visibleClasses[0];
+            }
+
+            ALL_READING_TYPES.forEach(rt => {
+                const modClasses = getClassesForModule(rt.id, activeTeacher);
+                modClasses.forEach(cls => {
+                    getClassDataNode(rt.id, currentYear, currentMonth, cls, activeTeacher);
+                });
+            });
+        }
+
+        // --- LOGIN & ROLE AUTHENTICATION ---
+        function switchLoginRole(role) {
+            const guruTab = document.getElementById('tabGuruBtn');
+            const leaderTab = document.getElementById('tabLeaderBtn');
+            const guestTab = document.getElementById('tabGuestBtn');
+            const guruForm = document.getElementById('guruLoginForm');
+            const leaderForm = document.getElementById('leaderLoginForm');
+            const guestForm = document.getElementById('guestLoginForm');
+
+            guruTab.className = "flex-1 py-2.5 text-xs font-bold rounded-xl transition-all text-pastel-grey hover:text-pastel-charcoal";
+            leaderTab.className = "flex-1 py-2.5 text-xs font-bold rounded-xl transition-all text-pastel-grey hover:text-pastel-charcoal";
+            guestTab.className = "flex-1 py-2.5 text-xs font-bold rounded-xl transition-all text-pastel-grey hover:text-pastel-charcoal";
+            guruForm.classList.add('hidden');
+            leaderForm.classList.add('hidden');
+            guestForm.classList.add('hidden');
+
+            if (role === 'guru') {
+                guruTab.className = "flex-1 py-2.5 text-xs font-bold rounded-xl transition-all bg-pastel-lavender text-pastel-charcoal shadow-sm";
+                guruForm.classList.remove('hidden');
+            } else if (role === 'leader') {
+                leaderTab.className = "flex-1 py-2.5 text-xs font-bold rounded-xl transition-all bg-pastel-pink text-pastel-charcoal shadow-sm";
+                leaderForm.classList.remove('hidden');
+            } else if (role === 'guest') {
+                guestTab.className = "flex-1 py-2.5 text-xs font-bold rounded-xl transition-all bg-pastel-mint text-pastel-charcoal shadow-sm";
+                guestForm.classList.remove('hidden');
+            }
+        }
+
+        function handleGuruLogin(e) {
+            e.preventDefault();
+            const name = document.getElementById('loginTeacherName').value;
+            const pass = document.getElementById('loginTeacherPassword').value;
+            const errDiv = document.getElementById('guruLoginError');
+
+            if (!name) {
+                errDiv.textContent = "Sila pilih nama guru.";
+                errDiv.classList.remove('hidden');
+                return;
+            }
+            if (pass !== "12345") {
+                errDiv.textContent = "Kata laluan guru salah (Guna 12345).";
+                errDiv.classList.remove('hidden');
+                return;
+            }
+
+            errDiv.classList.add('hidden');
+            currentUserRole = 'guru';
+            currentTeacherName = name;
+            selectedViewTeacher = name;
+            completeLogin();
+        }
+
+        function handleLeaderLogin(e) {
+            e.preventDefault();
+            const pass = document.getElementById('loginLeaderPassword').value;
+            const errDiv = document.getElementById('leaderLoginError');
+
+            if (pass !== "98765") {
+                errDiv.textContent = "Kata laluan leader salah (Guna 98765).";
+                errDiv.classList.remove('hidden');
+                return;
+            }
+
+            errDiv.classList.add('hidden');
+            currentUserRole = 'leader';
+            currentTeacherName = 'NUR FARHANNA BINTI ZULKIFLI';
+            completeLogin();
+        }
+
+        function handleGuestLogin(e) {
+            e.preventDefault();
+            currentUserRole = 'guest';
+            currentTeacherName = 'Pelawat (Guest)';
+            completeLogin();
+        }
+
+        function completeLogin() {
+            document.getElementById('loginOverlay').classList.add('hidden');
+            document.getElementById('mainAppWrapper').classList.remove('hidden');
+
+            document.getElementById('activeUserDisplay').textContent = currentTeacherName;
+            document.getElementById('userAvatarInitial').textContent = currentTeacherName.charAt(0).toUpperCase();
+
+            const badge = document.getElementById('activeRoleBadge');
+            badge.textContent = currentUserRole.toUpperCase();
+            if (currentUserRole === 'leader') {
+                badge.className = "bg-pastel-pink text-pastel-charcoal px-1.5 sm:px-2 py-0.5 rounded-md text-[9px] uppercase font-extrabold";
+            } else if (currentUserRole === 'guest') {
+                badge.className = "bg-pastel-mint text-pastel-charcoal px-1.5 sm:px-2 py-0.5 rounded-md text-[9px] uppercase font-extrabold";
+            } else {
+                badge.className = "bg-pastel-lavender text-pastel-charcoal px-1.5 sm:px-2 py-0.5 rounded-md text-[9px] uppercase font-extrabold";
+            }
+
+            const visibleClasses = getVisibleClassesForModule(currentReadingType);
+            currentClass = visibleClasses[0];
+
+            setupRoleWorkspace();
+            syncFromGoogleSheets(false);
+        }
+
+        function logoutApp() {
+            currentUserRole = null;
+            currentTeacherName = null;
+            document.getElementById('loginOverlay').classList.remove('hidden');
+            document.getElementById('mainAppWrapper').classList.add('hidden');
+            document.getElementById('loginTeacherPassword').value = '';
+            document.getElementById('loginLeaderPassword').value = '';
+            document.getElementById('guruLoginError').classList.add('hidden');
+            document.getElementById('leaderLoginError').classList.add('hidden');
+        }
+
+        // --- SIDEBAR & WORKSPACE SETUP ---
+        function setupRoleWorkspace() {
+            const sidebarNav = document.getElementById('sidebarNavContainer');
+            const sidebarTitle = document.getElementById('sidebarTitleLabel');
+
+            if (currentUserRole === 'guru') {
+                sidebarTitle.textContent = "Mod Guru (Rekod Kelas)";
+                sidebarNav.innerHTML = `
+                    <div>
+                        <div class="text-[10px] font-extrabold text-pastel-grey uppercase tracking-wider px-3 py-1 mb-1 sidebar-label">Modul Bacaan</div>
+                        <button onclick="switchReadingType('roketkidz')" id="nav-roketkidz" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl font-bold text-xs transition-all bg-pastel-lavender text-pastel-charcoal shadow-xs">
+                            <span class="flex items-center gap-3"><i class="fa-solid fa-book-open-reader w-4 text-center"></i> <span class="sidebar-label">Buku Membaca</span></span>
+                            <span class="bg-white text-pastel-charcoal text-[9px] font-extrabold px-2 py-0.5 rounded-lg sidebar-label shadow-2xs">Aktif</span>
+                        </button>
+                        <button onclick="switchReadingType('tuisyen')" id="nav-tuisyen" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl font-bold text-xs transition-all text-pastel-charcoal hover:bg-pastel-bg mt-1">
+                            <span class="flex items-center gap-3"><i class="fa-solid fa-bolt w-4 text-center text-pastel-grey"></i> <span class="sidebar-label">Tuisyen Pantas Baca</span></span>
+                        </button>
+                        <button onclick="switchReadingType('mengaji')" id="nav-mengaji" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl font-bold text-xs transition-all text-pastel-charcoal hover:bg-pastel-bg mt-1">
+                            <span class="flex items-center gap-3"><i class="fa-solid fa-book-quran w-4 text-center text-pastel-grey"></i> <span class="sidebar-label">Rekod Mengaji</span></span>
+                        </button>
+                    </div>
+
+                    <div class="pt-4 mt-4 border-t border-pastel-border">
+                        <div class="text-[10px] font-extrabold text-pastel-grey uppercase tracking-wider px-3 py-1 mb-1 sidebar-label">Laporan & Pengesahan</div>
+                        <button onclick="openFinalReportModal()" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl font-bold text-xs text-pastel-charcoal hover:bg-pastel-bg transition-all">
+                            <i class="fa-solid fa-chart-pie w-4 text-center text-pastel-grey"></i> <span class="sidebar-label">Laporan Akhir Kelas</span>
+                        </button>
+                        <button onclick="openLeaderVerificationModal()" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl font-bold text-xs text-pastel-charcoal hover:bg-pastel-bg transition-all mt-1">
+                            <span class="flex items-center gap-3"><i class="fa-solid fa-shield-check w-4 text-center text-pastel-grey"></i> <span class="sidebar-label">Pengesahan Report</span></span>
+                            <span id="sidebarLockStatus" class="bg-pastel-yellow text-pastel-charcoal text-[9px] px-2 py-0.5 rounded-lg font-bold sidebar-label">Status</span>
+                        </button>
+                    </div>
+                `;
+            } else if (currentUserRole === 'leader') {
+                sidebarTitle.textContent = "Mod Leader (Semakan Rekod)";
+                sidebarNav.innerHTML = `
+                    <div>
+                        <div class="text-[10px] font-extrabold text-pastel-grey uppercase tracking-wider px-3 py-1 mb-1 sidebar-label">Modul Semakan</div>
+                        <button onclick="switchReadingType('roketkidz')" id="nav-roketkidz" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl font-bold text-xs transition-all bg-pastel-pink text-pastel-charcoal shadow-xs">
+                            <span class="flex items-center gap-3"><i class="fa-solid fa-book-open-reader w-4 text-center"></i> <span class="sidebar-label">Buku Membaca</span></span>
+                            <span class="bg-white text-pastel-charcoal text-[9px] font-extrabold px-2 py-0.5 rounded-lg sidebar-label shadow-2xs">Aktif</span>
+                        </button>
+                        <button onclick="switchReadingType('tuisyen')" id="nav-tuisyen" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl font-bold text-xs transition-all text-pastel-charcoal hover:bg-pastel-bg mt-1">
+                            <span class="flex items-center gap-3"><i class="fa-solid fa-bolt w-4 text-center text-pastel-grey"></i> <span class="sidebar-label">Tuisyen Pantas Baca</span></span>
+                        </button>
+                        <button onclick="switchReadingType('mengaji')" id="nav-mengaji" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl font-bold text-xs transition-all text-pastel-charcoal hover:bg-pastel-bg mt-1">
+                            <span class="flex items-center gap-3"><i class="fa-solid fa-book-quran w-4 text-center text-pastel-grey"></i> <span class="sidebar-label">Rekod Mengaji</span></span>
+                        </button>
+                    </div>
+
+                    <div class="pt-4 mt-4 border-t border-pastel-border">
+                        <div class="text-[10px] font-extrabold text-pastel-grey uppercase tracking-wider px-3 py-1 mb-1 sidebar-label">Tindakan Leader</div>
+                        <button onclick="openFinalReportModal()" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl font-bold text-xs text-pastel-charcoal hover:bg-pastel-bg transition-all">
+                            <i class="fa-solid fa-chart-pie w-4 text-center text-pastel-grey"></i> <span class="sidebar-label">Laporan Akhir Kelas</span>
+                        </button>
+                        <button onclick="openLeaderVerificationModal()" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl font-bold text-xs text-pastel-charcoal hover:bg-pastel-bg transition-all mt-1">
+                            <span class="flex items-center gap-3"><i class="fa-solid fa-shield-check w-4 text-center text-pastel-grey"></i> <span class="sidebar-label">Pengesahan & Tanda Tangan</span></span>
+                            <span id="sidebarLockStatus" class="bg-pastel-yellow text-pastel-charcoal text-[9px] px-2 py-0.5 rounded-lg font-bold sidebar-label">Status</span>
+                        </button>
+                    </div>
+                `;
+            } else {
+                sidebarTitle.textContent = "Mod Guest (Semakan Awam)";
+                sidebarNav.innerHTML = `
+                    <div>
+                        <div class="text-[10px] font-extrabold text-pastel-grey uppercase tracking-wider px-3 py-1 mb-1 sidebar-label">Modul Semakan</div>
+                        <button onclick="switchReadingType('roketkidz')" id="nav-roketkidz" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl font-bold text-xs transition-all bg-pastel-mint text-pastel-charcoal shadow-xs">
+                            <span class="flex items-center gap-3"><i class="fa-solid fa-book-open-reader w-4 text-center"></i> <span class="sidebar-label">Buku Membaca</span></span>
+                            <span class="bg-white text-pastel-charcoal text-[9px] font-extrabold px-2 py-0.5 rounded-lg sidebar-label shadow-2xs">Aktif</span>
+                        </button>
+                        <button onclick="switchReadingType('tuisyen')" id="nav-tuisyen" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl font-bold text-xs transition-all text-pastel-charcoal hover:bg-pastel-bg mt-1">
+                            <span class="flex items-center gap-3"><i class="fa-solid fa-bolt w-4 text-center text-pastel-grey"></i> <span class="sidebar-label">Tuisyen Pantas Baca</span></span>
+                        </button>
+                        <button onclick="switchReadingType('mengaji')" id="nav-mengaji" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl font-bold text-xs transition-all text-pastel-charcoal hover:bg-pastel-bg mt-1">
+                            <span class="flex items-center gap-3"><i class="fa-solid fa-book-quran w-4 text-center text-pastel-grey"></i> <span class="sidebar-label">Rekod Mengaji</span></span>
+                        </button>
+                    </div>
+
+                    <div class="pt-4 mt-4 border-t border-pastel-border">
+                        <div class="text-[10px] font-extrabold text-pastel-grey uppercase tracking-wider px-3 py-1 mb-1 sidebar-label">Laporan</div>
+                        <button onclick="openFinalReportModal()" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl font-bold text-xs text-pastel-charcoal hover:bg-pastel-bg transition-all">
+                            <i class="fa-solid fa-chart-pie w-4 text-center text-pastel-grey"></i> <span class="sidebar-label">Laporan Akhir Kelas</span>
+                        </button>
+                    </div>
+                `;
+            }
+
+            populateSidebarSelectors();
+            renderActiveWorkspace();
+        }
+
+        function populateSidebarSelectors() {
+            const sidebarSelectors = document.getElementById('sidebarSelectorsContainer');
+            if (!sidebarSelectors) return;
+
+            const activeTeacher = getActiveDataTeacher();
+            const showTeacherDropdown = currentUserRole !== 'guru';
+            const allTeachers = getAllTeacherNamesList();
+            const teacherOptionsHtml = allTeachers
+                .map(t => `<option value="${escapeHtml(t)}" ${t === activeTeacher ? 'selected' : ''}>${escapeHtml(t)}</option>`)
+                .join('');
+
+            const showGroup = hasClassGrouping(currentReadingType);
+            const availableClasses = getVisibleClassesForModule(currentReadingType, activeTeacher);
+            if (!availableClasses.includes(currentClass)) {
+                currentClass = availableClasses[0];
+            }
+
+            const classOptionsHtml = availableClasses
+                .map(c => `<option value="${escapeHtml(c)}" ${c === currentClass ? 'selected' : ''}>${escapeHtml(c)}</option>`)
+                .join('');
+
+            const monthOptionsHtml = MONTHS
+                .map((m, idx) => `<option value="${idx}" ${idx === currentMonth ? 'selected' : ''}>${m}</option>`)
+                .join('');
+
+            const yearOptionsHtml = AVAILABLE_YEARS
+                .map(y => `<option value="${y}" ${y === currentYear ? 'selected' : ''}>${y}</option>`)
+                .join('');
+
+            sidebarSelectors.innerHTML = `
+                ${showTeacherDropdown ? `
+                    <div>
+                        <label class="block text-[10px] font-extrabold text-pastel-grey uppercase tracking-wider mb-1 sidebar-label">Rekod Milik Guru</label>
+                        <select id="viewTeacherSelector" onchange="changeViewTeacher(this.value)" class="w-full bg-white border border-pastel-border rounded-xl px-3 py-2 text-xs font-bold text-pastel-charcoal focus:outline-none focus:ring-2 focus:ring-pastel-lavender">
+                            ${teacherOptionsHtml}
+                        </select>
+                    </div>
+                ` : ''}
+                ${showGroup ? `
+                    <div>
+                        <div class="flex items-center justify-between mb-1 sidebar-label">
+                            <label class="block text-[10px] font-extrabold text-pastel-grey uppercase tracking-wider">Pilih Kelas</label>
+                            ${canManageStudentList() ? `
+                                <button type="button" onclick="openAddClassModal()" class="text-[10px] font-extrabold text-indigo-700 hover:text-indigo-900 bg-pastel-lavender/60 hover:bg-pastel-lavender px-2 py-0.5 rounded-lg transition-all">
+                                    + Tambah Kelas
+                                </button>
+                            ` : ''}
+                        </div>
+                        <select id="classSelector" onchange="changeClass(this.value)" class="w-full bg-white border border-pastel-border rounded-xl px-3 py-2 text-xs font-bold text-pastel-charcoal focus:outline-none focus:ring-2 focus:ring-pastel-lavender">
+                            ${classOptionsHtml}
+                        </select>
+                    </div>
+                ` : ''}
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-[10px] font-extrabold text-pastel-grey uppercase tracking-wider mb-1 sidebar-label">Bulan</label>
+                        <select id="monthSelector" onchange="changeMonth(this.value)" class="w-full bg-white border border-pastel-border rounded-xl px-2 py-2 text-xs font-bold text-pastel-charcoal focus:outline-none focus:ring-2 focus:ring-pastel-lavender">
+                            ${monthOptionsHtml}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-extrabold text-pastel-grey uppercase tracking-wider mb-1 sidebar-label">Tahun</label>
+                        <select id="yearSelector" onchange="changeYear(this.value)" class="w-full bg-white border border-pastel-border rounded-xl px-2 py-2 text-xs font-bold text-pastel-charcoal focus:outline-none focus:ring-2 focus:ring-pastel-lavender">
+                            ${yearOptionsHtml}
+                        </select>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderActiveWorkspace() {
+            if (currentUserRole === 'guru') {
+                renderTeacherWorkspace();
+            } else {
+                renderLeaderDashboard();
+            }
+        }
+
+        // --- NAVIGATION & SELECTOR HANDLERS ---
+        function switchReadingType(typeId) {
+            currentReadingType = typeId;
+            ALL_READING_TYPES.forEach(rt => {
+                const btn = document.getElementById(`nav-${rt.id}`);
+                if (btn) {
+                    if (rt.id === typeId) {
+                        const bgCol = currentUserRole === 'leader' ? 'bg-pastel-pink' : (currentUserRole === 'guest' ? 'bg-pastel-mint' : 'bg-pastel-lavender');
+                        btn.className = `w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl font-bold text-xs transition-all ${bgCol} text-pastel-charcoal shadow-xs`;
+                        btn.innerHTML = `<span class="flex items-center gap-3"><i class="fa-solid ${rt.icon} w-4 text-center"></i> <span class="sidebar-label">${rt.name}</span></span><span class="bg-white text-pastel-charcoal text-[9px] font-extrabold px-2 py-0.5 rounded-lg sidebar-label shadow-2xs">Aktif</span>`;
+                    } else {
+                        btn.className = "w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl font-bold text-xs transition-all text-pastel-charcoal hover:bg-pastel-bg mt-1";
+                        btn.innerHTML = `<span class="flex items-center gap-3"><i class="fa-solid ${rt.icon} w-4 text-center text-pastel-grey"></i> <span class="sidebar-label">${rt.name}</span></span>`;
+                    }
+                }
+            });
+
+            const availableClasses = getVisibleClassesForModule(typeId);
+            if (!availableClasses.includes(currentClass)) {
+                currentClass = availableClasses[0];
+            }
+            populateSidebarSelectors();
+            ensureStructure();
+            renderActiveWorkspace();
+        }
+
+        function changeViewTeacher(tName) {
+            selectedViewTeacher = tName;
+            const availableClasses = getVisibleClassesForModule(currentReadingType, tName);
+            if (!availableClasses.includes(currentClass)) {
+                currentClass = availableClasses[0];
+            }
+            populateSidebarSelectors();
+            ensureStructure();
+            renderActiveWorkspace();
+        }
+
+        function changeClass(cls) {
+            currentClass = cls;
+            ensureStructure();
+            renderActiveWorkspace();
+        }
+
+        function changeMonth(m) {
+            currentMonth = parseInt(m, 10);
+            ensureStructure();
+            renderActiveWorkspace();
+        }
+
+        function changeYear(y) {
+            currentYear = parseInt(y, 10);
+            ensureStructure();
+            renderActiveWorkspace();
+        }
+
+        function getDaysInMonth(year, month) {
+            return new Date(year, month + 1, 0).getDate();
+        }
+
+        function isCurrentClassLocked() {
+            ensureStructure();
+            const classObj = getClassDataNode(currentReadingType, currentYear, currentMonth, currentClass);
+            return classObj && classObj.lock && classObj.lock.status === true;
+        }
+
+        function canManageStudentList() {
+            return currentUserRole === 'guru' || currentUserRole === 'leader';
+        }
+
+        // --- KPI STATS ---
+        function calculateKPIStats() {
+            const classData = getClassDataNode(currentReadingType, currentYear, currentMonth, currentClass);
+            const totalStudents = classData.students.length;
+            const totalDays = getDaysInMonth(currentYear, currentMonth);
+            let totalRecordsCount = 0;
+            let totalHadirCount = 0;
+
+            classData.students.forEach(s => {
+                const recs = classData.records[s.id] || {};
+                for (let d = 1; d <= totalDays; d++) {
+                    if (recs[d]) {
+                        totalRecordsCount++;
+                        if (recs[d].status === 'Hadir') totalHadirCount++;
+                    }
+                }
+            });
+
+            const attendanceRate = totalRecordsCount > 0 ? Math.round((totalHadirCount / totalRecordsCount) * 100) : 0;
+            const isLocked = isCurrentClassLocked();
+
+            return {
+                totalStudents,
+                attendanceRate,
+                statusText: isLocked ? 'Dikunci & Disahkan' : 'Belum Dikunci'
+            };
+        }
+
+        function handleStudentSearch(query) {
+            studentSearchQuery = query;
+            renderActiveWorkspace();
+        }
+
+        function findPreviousStudentListForCurrentClass() {
+            const activeTeacher = getActiveDataTeacher();
+            const teacherMod = appDatabase.byTeacher?.[activeTeacher]?.[currentReadingType];
+            if (!teacherMod) return null;
+
+            const sortedYears = Object.keys(teacherMod).map(Number).sort((a, b) => b - a);
+            for (const yr of sortedYears) {
+                const yrObj = teacherMod[yr];
+                if (!yrObj) continue;
+                const sortedMonths = Object.keys(yrObj).map(Number).sort((a, b) => b - a);
+                for (const mo of sortedMonths) {
+                    if (yr === currentYear && mo === currentMonth) continue;
+                    const clsNode = yrObj[mo]?.[currentClass];
+                    if (clsNode && Array.isArray(clsNode.students) && clsNode.students.length > 0) {
+                        return {
+                            year: yr,
+                            monthName: MONTHS[mo],
+                            students: clsNode.students
+                        };
+                    }
+                }
+            }
+            return null;
+        }
+
+        function copyStudentsFromPreviousPeriod() {
+            const prev = findPreviousStudentListForCurrentClass();
+            if (!prev) {
+                showToast("Tiada senarai pelajar terdahulu dijumpai untuk disalin.", "error");
+                return;
+            }
+            ensureStructure();
+            const classObj = getClassDataNode(currentReadingType, currentYear, currentMonth, currentClass);
+            prev.students.forEach(st => {
+                classObj.students.push({
+                    id: 'stud_' + Math.random().toString(36).substring(2, 9),
+                    name: st.name
+                });
+            });
+            saveDatabaseToStorage();
+            renderActiveWorkspace();
+            showToast(`${prev.students.length} nama pelajar berjaya disalin dari ${prev.monthName} ${prev.year}!`);
+        }
+
+        // --- DAILY CELL RENDERER (MEMAPARKAN NAMA BUKU/IQRA + MUKA SURAT) ---
+        function renderDailyCellContent(dayRec, isEditable, studentId, dayNum) {
+            let cellBg = "bg-pastel-bg text-pastel-grey border-pastel-border hover:bg-pastel-lavender/30 " + (isEditable ? "cursor-pointer" : "");
+            let cellHtml = `<span>-</span>`;
+            let titleTooltip = isEditable ? "Klik untuk kemaskini" : "Belum diisi";
+
+            if (dayRec) {
+                if (dayRec.status === 'Hadir') {
+                    cellBg = "bg-pastel-mint text-pastel-charcoal border-pastel-border font-bold hover:opacity-90 " + (isEditable ? "cursor-pointer" : "");
+                    const bookLabel = dayRec.book ? escapeHtml(dayRec.book) : 'Hadir';
+                    const pageLabel = dayRec.page ? `<span class="text-[9px] font-extrabold text-emerald-900 leading-tight truncate w-full">Ms ${escapeHtml(dayRec.page)}</span>` : '';
+                    cellHtml = `<span class="text-[9.5px] font-extrabold leading-tight truncate w-full">${bookLabel}</span>${pageLabel}`;
+                    titleTooltip = `Hadir - ${dayRec.book || '-'}, Muka Surat: ${dayRec.page || '-'}`;
+                } else if (dayRec.status === 'Tidak Hadir') {
+                    cellBg = "bg-pastel-pink text-pastel-charcoal border-pastel-border font-bold hover:opacity-90 " + (isEditable ? "cursor-pointer" : "");
+                    cellHtml = `<span>TH</span>`;
+                    titleTooltip = "Tidak Hadir";
+                } else if (dayRec.status === 'Cuti Umum') {
+                    cellBg = "bg-pastel-lavender text-pastel-charcoal border-pastel-border font-bold hover:opacity-90 " + (isEditable ? "cursor-pointer" : "");
+                    cellHtml = `<span>CU</span>`;
+                    titleTooltip = "Cuti Umum";
+                } else if (dayRec.status === 'Cuti Peristiwa') {
+                    cellBg = "bg-pastel-yellow text-pastel-charcoal border-pastel-border font-bold hover:opacity-90 " + (isEditable ? "cursor-pointer" : "");
+                    cellHtml = `<span>CP</span>`;
+                    titleTooltip = "Cuti Peristiwa";
+                }
+            }
+
+            const clickAttr = isEditable
+                ? (isCurrentClassLocked() ? `onclick="showLockedNotice()"` : `onclick="openDayModal('${studentId}', ${dayNum})"`)
+                : '';
+
+            return `<td class="p-1 text-center border-r border-pastel-border min-w-[68px] sm:min-w-[72px]"><div title="${titleTooltip}" ${clickAttr} class="w-[60px] sm:w-16 h-12 rounded-xl text-[10px] font-extrabold border transition-all ${cellBg} flex flex-col items-center justify-center overflow-hidden px-1 shadow-2xs mx-auto shrink-0">${cellHtml}</div></td>`;
+        }
+
+        // --- RENDER TEACHER WORKSPACE ---
+        function renderTeacherWorkspace() {
+            const workspace = document.getElementById('mainWorkspaceArea');
+            const currentRt = ALL_READING_TYPES.find(x => x.id === currentReadingType);
+            const totalDays = getDaysInMonth(currentYear, currentMonth);
+            const mName = MONTHS[currentMonth];
+            const classData = getClassDataNode(currentReadingType, currentYear, currentMonth, currentClass);
+            const isLocked = isCurrentClassLocked();
+            const stats = calculateKPIStats();
+            const prevList = classData.students.length === 0 ? findPreviousStudentListForCurrentClass() : null;
+            const showGroup = hasClassGrouping(currentReadingType);
+            const grpLabel = getGroupLabel(currentReadingType);
+            const grpDisplay = formatGroupValue(currentReadingType, currentClass);
+
+            const sidebarLockBadge = document.getElementById('sidebarLockStatus');
+            if (sidebarLockBadge) {
+                if (isLocked) {
+                    sidebarLockBadge.textContent = "Dikunci";
+                    sidebarLockBadge.className = "bg-emerald-100 text-emerald-900 text-[9px] px-2 py-0.5 rounded-lg font-extrabold sidebar-label";
+                } else {
+                    sidebarLockBadge.textContent = "Belum";
+                    sidebarLockBadge.className = "bg-pastel-yellow text-pastel-charcoal text-[9px] px-2 py-0.5 rounded-lg font-extrabold sidebar-label";
+                }
+            }
+
+            let html = `
+                <!-- Top Header Bar -->
+                <header class="bg-white border-b border-pastel-border px-4 sm:px-8 py-4 sm:py-5 sticky top-0 z-20 shadow-pastel flex flex-wrap justify-between items-center gap-3 sm:gap-4 shrink-0">
+                    <div class="flex items-center space-x-3 sm:space-x-3.5">
+                        <div class="bg-pastel-lavender p-2.5 sm:p-3 rounded-2xl text-pastel-charcoal border border-pastel-border shadow-2xs shrink-0">
+                            <span class="text-lg sm:text-xl"><i class="fa-solid ${currentRt.icon}"></i></span>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <h2 class="text-sm sm:text-base font-extrabold text-pastel-charcoal tracking-tight">${currentRt.name}</h2>
+                                ${showGroup ? `<span class="bg-pastel-bg text-pastel-charcoal px-2.5 py-0.5 rounded-lg text-[10px] font-extrabold uppercase border border-pastel-border">${grpLabel}: ${escapeHtml(grpDisplay)}</span>` : ''}
+                            </div>
+                            <p class="text-[11px] sm:text-xs text-pastel-grey font-medium mt-0.5">Sesi Bulan <b>${mName} ${currentYear}</b> • Mod Guru</p>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex items-center gap-2 flex-wrap">
+                        ${isLocked
+                            ? `<span class="inline-flex items-center gap-1.5 bg-emerald-100 text-emerald-900 border border-emerald-300 px-3 py-2 rounded-2xl text-xs font-bold"><i class="fa-solid fa-lock text-emerald-600"></i> Dikunci</span>`
+                            : `<span class="inline-flex items-center gap-1.5 bg-pastel-yellow text-pastel-charcoal border border-pastel-border px-3 py-2 rounded-2xl text-xs font-bold"><i class="fa-solid fa-lock-open text-amber-600"></i> Terbuka</span>`
+                        }
+                        ${showGroup ? `
+                            <button onclick="openAddClassModal()" class="inline-flex items-center gap-1.5 bg-pastel-mint/70 hover:bg-pastel-mint text-pastel-charcoal px-3 sm:px-3.5 py-2 sm:py-2.5 rounded-2xl font-bold text-xs shadow-2xs transition-all border border-pastel-border">
+                                <i class="fa-solid fa-folder-plus"></i> + Tambah ${grpLabel}
+                            </button>
+                        ` : ''}
+                        <button onclick="openExportReportModal()" class="inline-flex items-center gap-1.5 bg-pastel-bg hover:bg-pastel-border text-pastel-charcoal px-3 sm:px-3.5 py-2 sm:py-2.5 rounded-2xl font-bold text-xs shadow-2xs transition-all border border-pastel-border">
+                            <i class="fa-solid fa-file-pdf text-rose-600"></i> Simpan PDF
+                        </button>
+                        <button onclick="openLeaderVerificationModal()" class="inline-flex items-center gap-1.5 bg-pastel-pink hover:opacity-90 text-pastel-charcoal px-3 sm:px-3.5 py-2 sm:py-2.5 rounded-2xl font-bold text-xs shadow-2xs transition-all">
+                            <i class="fa-solid fa-shield-check"></i> Pengesahan
+                        </button>
+                        <button onclick="openAddStudentModal()" class="inline-flex items-center gap-1.5 bg-pastel-lavender hover:bg-pastel-lavenderDark text-pastel-charcoal px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-2xl font-extrabold text-xs shadow-xs transition-all">
+                            <i class="fa-solid fa-user-plus"></i> Tambah Pelajar
+                        </button>
+                    </div>
+                </header>
+
+                <!-- Statistic Cards -->
+                <div class="px-3 sm:px-8 pt-5 sm:pt-6 grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-5 shrink-0">
+                    <div class="bg-pastel-lavender/40 border border-pastel-border p-4 sm:p-5 rounded-3xl shadow-pastel flex items-center justify-between">
+                        <div>
+                            <p class="text-[10px] sm:text-[11px] font-extrabold text-pastel-grey uppercase tracking-wider">Jumlah Pelajar (${showGroup ? `${grpLabel}: ${escapeHtml(grpDisplay)}` : currentRt.name})</p>
+                            <p class="text-xl sm:text-2xl font-extrabold text-pastel-charcoal mt-1">${stats.totalStudents}</p>
+                        </div>
+                        <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-pastel-lavender text-pastel-charcoal flex items-center justify-center text-base font-bold shadow-2xs shrink-0">
+                            <i class="fa-solid fa-users"></i>
+                        </div>
+                    </div>
+                    <div class="bg-pastel-mint/40 border border-pastel-border p-4 sm:p-5 rounded-3xl shadow-pastel flex items-center justify-between">
+                        <div>
+                            <p class="text-[10px] sm:text-[11px] font-extrabold text-pastel-grey uppercase tracking-wider">Purata Kehadiran</p>
+                            <p class="text-xl sm:text-2xl font-extrabold text-pastel-charcoal mt-1">${stats.attendanceRate}%</p>
+                        </div>
+                        <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-pastel-mint text-pastel-charcoal flex items-center justify-center text-base font-bold shadow-2xs shrink-0">
+                            <i class="fa-solid fa-chart-line"></i>
+                        </div>
+                    </div>
+                    <div class="bg-pastel-yellow/40 border border-pastel-border p-4 sm:p-5 rounded-3xl shadow-pastel flex items-center justify-between">
+                        <div>
+                            <p class="text-[10px] sm:text-[11px] font-extrabold text-pastel-grey uppercase tracking-wider">Status Dokumen</p>
+                            <p class="text-xs font-extrabold text-pastel-charcoal mt-1.5">${stats.statusText}</p>
+                        </div>
+                        <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-pastel-yellow text-pastel-charcoal flex items-center justify-center text-base font-bold shadow-2xs shrink-0">
+                            <i class="fa-solid fa-file-shield"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Status Legend Bar & Search Toolbar -->
+                <section class="bg-white px-4 sm:px-5 py-3.5 rounded-3xl border border-pastel-border shadow-pastel flex flex-wrap items-center justify-between gap-3 sm:gap-4 text-xs font-bold mx-3 sm:mx-8 mt-4 sm:mt-5 shrink-0">
+                    <div class="flex flex-wrap items-center gap-2 text-pastel-charcoal">
+                        <span class="uppercase tracking-wider text-[10px] text-pastel-grey font-extrabold">Petunjuk:</span>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-pastel-mint text-pastel-charcoal text-[11px]"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> Hadir</span>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-pastel-pink text-pastel-charcoal text-[11px]"><span class="w-2 h-2 rounded-full bg-rose-500"></span> Tidak Hadir</span>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-pastel-lavender text-pastel-charcoal text-[11px]"><span class="w-2 h-2 rounded-full bg-indigo-500"></span> Cuti Umum</span>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-pastel-yellow text-pastel-charcoal text-[11px]"><span class="w-2 h-2 rounded-full bg-amber-500"></span> Cuti Peristiwa</span>
+                    </div>
+
+                    <div class="flex items-center gap-3 w-full sm:w-auto">
+                        <div class="relative w-full sm:w-auto">
+                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-pastel-grey"><i class="fa-solid fa-search text-xs"></i></span>
+                            <input type="text" id="studentSearchInput" oninput="handleStudentSearch(this.value)" value="${escapeHtml(studentSearchQuery)}" placeholder="Cari nama pelajar..." class="bg-pastel-bg border border-pastel-border rounded-2xl pl-9 pr-4 py-2 text-xs font-bold text-pastel-charcoal focus:outline-none focus:ring-2 focus:ring-pastel-lavender w-full sm:w-60">
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Calendar Display Table Container -->
+                <div class="px-3 sm:px-8 pt-5 flex-grow flex flex-col mb-8 max-w-full">
+                    <div class="bg-white rounded-3xl border border-pastel-border shadow-pastel overflow-hidden flex flex-col flex-grow max-w-full">
+                        <div class="overflow-x-auto overflow-y-auto flex-grow max-h-[62vh] w-full">
+                            <table class="w-full text-left border-collapse min-w-[1100px] sm:min-w-[1200px]">
+                                <thead>
+                                    <tr class="bg-pastel-bg text-pastel-charcoal text-[11px] font-extrabold uppercase tracking-wider sticky top-0 z-20 border-b border-pastel-border">
+                                        <th class="py-3.5 sm:py-4 px-2 sm:px-3 bg-pastel-bg w-10 sm:w-14 text-center border-r border-pastel-border sm:sticky sm:left-0 sm:z-30">Bil</th>
+                                        <th class="py-3.5 sm:py-4 px-2.5 sm:px-4 bg-pastel-bg w-[148px] min-w-[148px] max-w-[148px] sm:w-auto sm:min-w-[270px] sm:max-w-none border-r border-pastel-border sticky left-0 sm:left-14 z-30 shadow-[2px_0_6px_-2px_rgba(0,0,0,0.06)]">Nama Pelajar</th>
+            `;
+            for (let d = 1; d <= totalDays; d++) {
+                html += `<th class="py-3.5 sm:py-4 px-1.5 sm:px-2 text-center border-r border-pastel-border min-w-[68px] sm:min-w-[72px]">${d}</th>`;
+            }
+            html += `</tr></thead><tbody class="divide-y divide-pastel-border text-xs font-semibold text-pastel-charcoal bg-white">`;
+
+            const filteredStudents = classData.students.filter(s =>
+                s.name.toLowerCase().includes(studentSearchQuery.toLowerCase())
+            );
+
+            if (filteredStudents.length === 0) {
+                html += `
+                    <tr>
+                        <td colspan="${totalDays + 2}" class="text-center py-12 px-6">
+                            <div class="max-w-md mx-auto space-y-3">
+                                <div class="w-12 h-12 rounded-2xl bg-pastel-lavender/50 text-pastel-charcoal flex items-center justify-center mx-auto text-lg">
+                                    <i class="fa-solid fa-users-slash"></i>
+                                </div>
+                                <p class="text-sm font-extrabold text-pastel-charcoal">Tiada senarai pelajar dalam ${escapeHtml(grpDisplay)} (${mName} ${currentYear})</p>
+                                <p class="text-xs text-pastel-grey font-medium">Klik butang di bawah untuk menambah nama pelajar baharu atau menyalin senarai pelajar sedia ada.</p>
+                                <div class="flex flex-wrap items-center justify-center gap-2.5 pt-2">
+                                    <button type="button" onclick="openAddStudentModal()" class="inline-flex items-center gap-2 bg-pastel-lavender hover:bg-pastel-lavenderDark text-pastel-charcoal px-4 py-2.5 rounded-2xl font-extrabold text-xs shadow-xs transition-all">
+                                        <i class="fa-solid fa-user-plus"></i> Tambah Nama Pelajar
+                                    </button>
+                                    ${prevList ? `
+                                        <button type="button" onclick="copyStudentsFromPreviousPeriod()" class="inline-flex items-center gap-2 bg-pastel-mint hover:opacity-90 text-pastel-charcoal px-4 py-2.5 rounded-2xl font-extrabold text-xs shadow-xs transition-all">
+                                            <i class="fa-solid fa-copy"></i> Salin Nama (${prevList.monthName} ${prevList.year})
+                                        </button>
+                                    ` : ''}
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            } else {
+                filteredStudents.forEach((student, idx) => {
+                    const safeId = escapeHtml(student.id);
+                    html += `<tr class="hover:bg-pastel-bg/60 transition-all group">`;
+                    html += `<td class="py-2.5 sm:py-3 px-2 sm:px-3 font-bold text-pastel-grey text-center border-r border-pastel-border bg-white group-hover:bg-pastel-bg sm:sticky sm:left-0 sm:z-10">${idx + 1}</td>`;
+                    html += `
+                        <td class="py-2 sm:py-2.5 px-2.5 sm:px-4 border-r border-pastel-border bg-white group-hover:bg-pastel-bg sticky left-0 sm:left-14 z-10 w-[148px] min-w-[148px] max-w-[148px] sm:w-auto sm:min-w-[270px] sm:max-w-none shadow-[2px_0_6px_-2px_rgba(0,0,0,0.06)]">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2">
+                                <span class="font-extrabold text-[11px] sm:text-xs text-pastel-charcoal leading-tight line-clamp-2 sm:truncate sm:max-w-[155px]" title="${escapeHtml(student.name)}">${escapeHtml(student.name)}</span>
+                                <div class="flex items-center gap-1 shrink-0">
+                                    <button type="button" onclick="openEditStudentModal('${safeId}')" class="px-2 py-1 rounded-lg bg-pastel-lavender/60 hover:bg-pastel-lavender text-pastel-charcoal text-[10px] font-extrabold transition-all flex items-center gap-1" title="Tukar Nama (Rename)">
+                                        <i class="fa-solid fa-pen"></i> <span class="hidden sm:inline">Rename</span>
+                                    </button>
+                                    <button type="button" onclick="deleteStudent('${safeId}')" class="px-2 py-1 rounded-lg bg-pastel-pink/70 hover:bg-rose-500 hover:text-white text-rose-900 text-[10px] font-extrabold transition-all flex items-center gap-1" title="Padam Pelajar">
+                                        <i class="fa-solid fa-trash-can"></i> <span class="hidden sm:inline">Delete</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </td>
+                    `;
+
+                    for (let d = 1; d <= totalDays; d++) {
+                        const dayRec = classData.records[student.id]?.[d];
+                        html += renderDailyCellContent(dayRec, true, student.id, d);
+                    }
+                    html += `</tr>`;
+                });
+            }
+
+            html += `</tbody></table></div></div></div>`;
+            workspace.innerHTML = html;
+        }
+
+        // --- RENDER LEADER / GUEST DASHBOARD ---
+        function renderLeaderDashboard() {
+            const workspace = document.getElementById('mainWorkspaceArea');
+            const currentRt = ALL_READING_TYPES.find(x => x.id === currentReadingType);
+            const totalDays = getDaysInMonth(currentYear, currentMonth);
+            const mName = MONTHS[currentMonth];
+            const activeTeacher = getActiveDataTeacher();
+            const classData = getClassDataNode(currentReadingType, currentYear, currentMonth, currentClass, activeTeacher);
+            const isLocked = isCurrentClassLocked();
+            const isLeader = currentUserRole === 'leader';
+            const stats = calculateKPIStats();
+            const prevList = (isLeader && classData.students.length === 0) ? findPreviousStudentListForCurrentClass() : null;
+            const showGroup = hasClassGrouping(currentReadingType);
+            const grpLabel = getGroupLabel(currentReadingType);
+            const grpDisplay = formatGroupValue(currentReadingType, currentClass);
+
+            const sidebarLockBadge = document.getElementById('sidebarLockStatus');
+            if (sidebarLockBadge) {
+                if (isLocked) {
+                    sidebarLockBadge.textContent = "Dikunci";
+                    sidebarLockBadge.className = "bg-emerald-100 text-emerald-900 text-[9px] px-2 py-0.5 rounded-lg font-extrabold sidebar-label";
+                } else {
+                    sidebarLockBadge.textContent = "Terbuka";
+                    sidebarLockBadge.className = "bg-pastel-yellow text-pastel-charcoal text-[9px] px-2 py-0.5 rounded-lg font-extrabold sidebar-label";
+                }
+            }
+
+            let html = `
+                <!-- Top Header Bar -->
+                <header class="bg-white border-b border-pastel-border px-4 sm:px-8 py-4 sm:py-5 sticky top-0 z-20 shadow-pastel flex flex-wrap justify-between items-center gap-3 sm:gap-4 shrink-0">
+                    <div class="flex items-center space-x-3 sm:space-x-3.5">
+                        <div class="${isLeader ? 'bg-pastel-pink' : 'bg-pastel-mint'} p-2.5 sm:p-3 rounded-2xl text-pastel-charcoal border border-pastel-border shadow-2xs shrink-0">
+                            <span class="text-lg sm:text-xl"><i class="fa-solid ${currentRt.icon}"></i></span>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <h2 class="text-sm sm:text-base font-extrabold text-pastel-charcoal tracking-tight">${isLeader ? 'Semakan Leader' : 'Paparan Guest'}: ${currentRt.name}</h2>
+                                ${showGroup ? `<span class="bg-pastel-bg text-pastel-charcoal px-2.5 py-0.5 rounded-lg text-[10px] font-extrabold uppercase border border-pastel-border">${grpLabel}: ${escapeHtml(grpDisplay)}</span>` : ''}
+                                <span class="bg-pastel-lavender/60 text-pastel-charcoal px-2.5 py-0.5 rounded-lg text-[10px] font-extrabold border border-pastel-border"><i class="fa-solid fa-chalkboard-user mr-1"></i>${escapeHtml(activeTeacher)}</span>
+                            </div>
+                            <p class="text-[11px] sm:text-xs text-pastel-grey font-medium mt-0.5">Sesi Bulan <b>${mName} ${currentYear}</b> • ${isLeader ? 'Mod Pengesahan Leader' : 'Mod Bacaan Sahaja'}</p>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex items-center gap-2 flex-wrap">
+                        ${isLocked
+                            ? `<span class="inline-flex items-center gap-1.5 bg-emerald-100 text-emerald-900 border border-emerald-300 px-3 py-2 rounded-2xl text-xs font-bold"><i class="fa-solid fa-lock text-emerald-600"></i> Dikunci</span>`
+                            : `<span class="inline-flex items-center gap-1.5 bg-pastel-yellow text-pastel-charcoal border border-pastel-border px-3 py-2 rounded-2xl text-xs font-bold"><i class="fa-solid fa-lock-open text-amber-600"></i> Terbuka</span>`
+                        }
+                        ${(isLeader && isLocked) ? `
+                            <button onclick="openLeaderVerificationModal()" class="inline-flex items-center gap-1.5 bg-rose-500 hover:bg-rose-600 text-white px-3.5 py-2.5 rounded-2xl font-extrabold text-xs shadow-2xs transition-all">
+                                <i class="fa-solid fa-lock-open"></i> Buka Kunci
+                            </button>
+                        ` : ''}
+                        ${(isLeader && showGroup) ? `
+                            <button onclick="openAddClassModal()" class="inline-flex items-center gap-1.5 bg-pastel-mint/70 hover:bg-pastel-mint text-pastel-charcoal px-3 sm:px-3.5 py-2 sm:py-2.5 rounded-2xl font-bold text-xs shadow-2xs transition-all border border-pastel-border">
+                                <i class="fa-solid fa-folder-plus"></i> + Tambah ${grpLabel}
+                            </button>
+                        ` : ''}
+                        <button onclick="openExportReportModal()" class="inline-flex items-center gap-1.5 bg-pastel-bg hover:bg-pastel-border text-pastel-charcoal px-3 sm:px-3.5 py-2 sm:py-2.5 rounded-2xl font-bold text-xs shadow-2xs transition-all border border-pastel-border">
+                            <i class="fa-solid fa-file-pdf text-rose-600"></i> Simpan PDF
+                        </button>
+                        ${isLeader ? `
+                            <button onclick="openLeaderVerificationModal()" class="inline-flex items-center gap-1.5 bg-pastel-pink hover:opacity-90 text-pastel-charcoal px-3 sm:px-3.5 py-2 sm:py-2.5 rounded-2xl font-bold text-xs shadow-2xs transition-all">
+                                <i class="fa-solid fa-shield-check"></i> Pengesahan
+                            </button>
+                            <button onclick="openAddStudentModal()" class="inline-flex items-center gap-1.5 bg-pastel-lavender hover:bg-pastel-lavenderDark text-pastel-charcoal px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-2xl font-extrabold text-xs shadow-xs transition-all">
+                                <i class="fa-solid fa-user-plus"></i> Tambah Pelajar
+                            </button>
+                        ` : ''}
+                    </div>
+                </header>
+
+                <!-- Statistic Cards -->
+                <div class="px-3 sm:px-8 pt-5 sm:pt-6 grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-5 shrink-0">
+                    <div class="bg-pastel-lavender/40 border border-pastel-border p-4 sm:p-5 rounded-3xl shadow-pastel flex items-center justify-between">
+                        <div>
+                            <p class="text-[10px] sm:text-[11px] font-extrabold text-pastel-grey uppercase tracking-wider">Jumlah Pelajar (${showGroup ? `${grpLabel}: ${escapeHtml(grpDisplay)}` : currentRt.name})</p>
+                            <p class="text-xl sm:text-2xl font-extrabold text-pastel-charcoal mt-1">${stats.totalStudents}</p>
+                        </div>
+                        <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-pastel-lavender text-pastel-charcoal flex items-center justify-center text-base font-bold shadow-2xs shrink-0">
+                            <i class="fa-solid fa-users"></i>
+                        </div>
+                    </div>
+                    <div class="bg-pastel-mint/40 border border-pastel-border p-4 sm:p-5 rounded-3xl shadow-pastel flex items-center justify-between">
+                        <div>
+                            <p class="text-[10px] sm:text-[11px] font-extrabold text-pastel-grey uppercase tracking-wider">Purata Kehadiran</p>
+                            <p class="text-xl sm:text-2xl font-extrabold text-pastel-charcoal mt-1">${stats.attendanceRate}%</p>
+                        </div>
+                        <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-pastel-mint text-pastel-charcoal flex items-center justify-center text-base font-bold shadow-2xs shrink-0">
+                            <i class="fa-solid fa-chart-line"></i>
+                        </div>
+                    </div>
+                    <div class="bg-pastel-yellow/40 border border-pastel-border p-4 sm:p-5 rounded-3xl shadow-pastel flex items-center justify-between">
+                        <div>
+                            <p class="text-[10px] sm:text-[11px] font-extrabold text-pastel-grey uppercase tracking-wider">Status Dokumen</p>
+                            <p class="text-xs font-extrabold text-pastel-charcoal mt-1.5">${stats.statusText}</p>
+                        </div>
+                        <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-pastel-yellow text-pastel-charcoal flex items-center justify-center text-base font-bold shadow-2xs shrink-0">
+                            <i class="fa-solid fa-file-shield"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Status Legend Bar & Search Toolbar -->
+                <section class="bg-white px-4 sm:px-5 py-3.5 rounded-3xl border border-pastel-border shadow-pastel flex flex-wrap items-center justify-between gap-3 sm:gap-4 text-xs font-bold mx-3 sm:mx-8 mt-4 sm:mt-5 shrink-0">
+                    <div class="flex flex-wrap items-center gap-2 text-pastel-charcoal">
+                        <span class="uppercase tracking-wider text-[10px] text-pastel-grey font-extrabold">Petunjuk:</span>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-pastel-mint text-pastel-charcoal text-[11px]"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> Hadir</span>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-pastel-pink text-pastel-charcoal text-[11px]"><span class="w-2 h-2 rounded-full bg-rose-500"></span> Tidak Hadir</span>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-pastel-lavender text-pastel-charcoal text-[11px]"><span class="w-2 h-2 rounded-full bg-indigo-500"></span> Cuti Umum</span>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-pastel-yellow text-pastel-charcoal text-[11px]"><span class="w-2 h-2 rounded-full bg-amber-500"></span> Cuti Peristiwa</span>
+                    </div>
+
+                    <div class="flex items-center gap-3 w-full sm:w-auto">
+                        <div class="relative w-full sm:w-auto">
+                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-pastel-grey"><i class="fa-solid fa-search text-xs"></i></span>
+                            <input type="text" id="studentSearchInput" oninput="handleStudentSearch(this.value)" value="${escapeHtml(studentSearchQuery)}" placeholder="Cari nama pelajar..." class="bg-pastel-bg border border-pastel-border rounded-2xl pl-9 pr-4 py-2 text-xs font-bold text-pastel-charcoal focus:outline-none focus:ring-2 focus:ring-pastel-lavender w-full sm:w-60">
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Calendar Display Table Container -->
+                <div class="px-3 sm:px-8 pt-5 flex-grow flex flex-col mb-8 max-w-full">
+                    <div class="bg-white rounded-3xl border border-pastel-border shadow-pastel overflow-hidden flex flex-col flex-grow max-w-full">
+                        <div class="overflow-x-auto overflow-y-auto flex-grow max-h-[62vh] w-full">
+                            <table class="w-full text-left border-collapse min-w-[1100px] sm:min-w-[1200px]">
+                                <thead>
+                                    <tr class="bg-pastel-bg text-pastel-charcoal text-[11px] font-extrabold uppercase tracking-wider sticky top-0 z-20 border-b border-pastel-border">
+                                        <th class="py-3.5 sm:py-4 px-2 sm:px-3 bg-pastel-bg w-10 sm:w-14 text-center border-r border-pastel-border sm:sticky sm:left-0 sm:z-30">Bil</th>
+                                        <th class="py-3.5 sm:py-4 px-2.5 sm:px-4 bg-pastel-bg w-[148px] min-w-[148px] max-w-[148px] sm:w-auto ${isLeader ? 'sm:min-w-[270px]' : 'sm:min-w-[210px]'} sm:max-w-none border-r border-pastel-border sticky left-0 sm:left-14 z-30 shadow-[2px_0_6px_-2px_rgba(0,0,0,0.06)]">Nama Pelajar</th>
+            `;
+            for (let d = 1; d <= totalDays; d++) {
+                html += `<th class="py-3.5 sm:py-4 px-1.5 sm:px-2 text-center border-r border-pastel-border min-w-[68px] sm:min-w-[72px]">${d}</th>`;
+            }
+            html += `</tr></thead><tbody class="divide-y divide-pastel-border text-xs font-semibold text-pastel-charcoal bg-white">`;
+
+            const filteredStudents = classData.students.filter(s =>
+                s.name.toLowerCase().includes(studentSearchQuery.toLowerCase())
+            );
+
+            if (filteredStudents.length === 0) {
+                html += `
+                    <tr>
+                        <td colspan="${totalDays + 2}" class="text-center py-12 px-6">
+                            <div class="max-w-md mx-auto space-y-3">
+                                <p class="text-sm font-extrabold text-pastel-charcoal">Tiada rekod pelajar dijumpai bagi ${escapeHtml(grpDisplay)} (${mName} ${currentYear}).</p>
+                                ${isLeader ? `
+                                    <div class="flex flex-wrap items-center justify-center gap-2.5 pt-2">
+                                        <button type="button" onclick="openAddStudentModal()" class="inline-flex items-center gap-2 bg-pastel-lavender hover:bg-pastel-lavenderDark text-pastel-charcoal px-4 py-2.5 rounded-2xl font-extrabold text-xs shadow-xs transition-all">
+                                            <i class="fa-solid fa-user-plus"></i> Tambah Nama Pelajar
+                                        </button>
+                                        ${prevList ? `
+                                            <button type="button" onclick="copyStudentsFromPreviousPeriod()" class="inline-flex items-center gap-2 bg-pastel-mint hover:opacity-90 text-pastel-charcoal px-4 py-2.5 rounded-2xl font-extrabold text-xs shadow-xs transition-all">
+                                                <i class="fa-solid fa-copy"></i> Salin Nama (${prevList.monthName} ${prevList.year})
+                                            </button>
+                                        ` : ''}
+                                    </div>
+                                ` : ''}
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            } else {
+                filteredStudents.forEach((student, idx) => {
+                    const safeId = escapeHtml(student.id);
+                    html += `<tr class="hover:bg-pastel-bg/60 transition-all group">`;
+                    html += `<td class="py-2.5 sm:py-3 px-2 sm:px-3 font-bold text-pastel-grey text-center border-r border-pastel-border bg-white group-hover:bg-pastel-bg sm:sticky sm:left-0 sm:z-10">${idx + 1}</td>`;
+                    html += `
+                        <td class="py-2 sm:py-2.5 px-2.5 sm:px-4 border-r border-pastel-border bg-white group-hover:bg-pastel-bg sticky left-0 sm:left-14 z-10 w-[148px] min-w-[148px] max-w-[148px] sm:w-auto ${isLeader ? 'sm:min-w-[270px]' : 'sm:min-w-[210px]'} sm:max-w-none shadow-[2px_0_6px_-2px_rgba(0,0,0,0.06)]">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2">
+                                <span class="font-extrabold text-[11px] sm:text-xs text-pastel-charcoal leading-tight line-clamp-2 sm:truncate sm:max-w-[165px]" title="${escapeHtml(student.name)}">${escapeHtml(student.name)}</span>
+                                ${isLeader ? `
+                                    <div class="flex items-center gap-1 shrink-0">
+                                        <button type="button" onclick="openEditStudentModal('${safeId}')" class="px-2 py-1 rounded-lg bg-pastel-lavender/60 hover:bg-pastel-lavender text-pastel-charcoal text-[10px] font-extrabold transition-all flex items-center gap-1" title="Tukar Nama (Rename)">
+                                            <i class="fa-solid fa-pen"></i> <span class="hidden sm:inline">Rename</span>
+                                        </button>
+                                        <button type="button" onclick="deleteStudent('${safeId}')" class="px-2 py-1 rounded-lg bg-pastel-pink/70 hover:bg-rose-500 hover:text-white text-rose-900 text-[10px] font-extrabold transition-all flex items-center gap-1" title="Padam Pelajar">
+                                            <i class="fa-solid fa-trash-can"></i> <span class="hidden sm:inline">Delete</span>
+                                        </button>
+                                    </div>
+                                ` : ''}
+                            </div>
+                        </td>
+                    `;
+
+                    for (let d = 1; d <= totalDays; d++) {
+                        const dayRec = classData.records[student.id]?.[d];
+                        html += renderDailyCellContent(dayRec, isLeader, student.id, d);
+                    }
+                    html += `</tr>`;
+                });
+            }
+
+            html += `</tbody></table></div></div></div>`;
+            workspace.innerHTML = html;
+        }
+
+        // --- STUDENT MANAGEMENT (ADD, RENAME, DELETE) ---
+        function openAddStudentModal() {
+            if (!canManageStudentList()) {
+                showToast("Hanya Guru dan Leader boleh menambah nama pelajar.", "error");
+                return;
+            }
+            const rtObj = ALL_READING_TYPES.find(x => x.id === currentReadingType);
+            const showGroup = hasClassGrouping(currentReadingType);
+            const grpLabel = getGroupLabel(currentReadingType);
+            const grpDisplay = formatGroupValue(currentReadingType, currentClass);
+            document.getElementById('addStudentClassSubtitle').textContent = showGroup
+                ? `${grpLabel}: ${grpDisplay} • ${MONTHS[currentMonth]} ${currentYear}`
+                : `${rtObj ? rtObj.name : ''} • ${MONTHS[currentMonth]} ${currentYear}`;
+            document.getElementById('newStudentNameInput').value = '';
+            document.getElementById('addStudentModal').classList.remove('hidden');
+            setTimeout(() => {
+                const inp = document.getElementById('newStudentNameInput');
+                if (inp) inp.focus();
+            }, 50);
+        }
+
+        function closeAddStudentModal() {
+            document.getElementById('addStudentModal').classList.add('hidden');
+        }
+
+        function handleAddNewStudent(e) {
+            e.preventDefault();
+            const name = document.getElementById('newStudentNameInput').value.trim();
+            if (!name) return;
+
+            ensureStructure();
+            const classObj = getClassDataNode(currentReadingType, currentYear, currentMonth, currentClass);
+            const newId = 'stud_' + Math.random().toString(36).substring(2, 9);
+
+            classObj.students.push({ id: newId, name: name });
+            saveDatabaseToStorage();
+            closeAddStudentModal();
+            renderActiveWorkspace();
+            showToast("Pelajar berjaya ditambah & disimpan ke Google Sheets!");
+        }
+
+        function openEditStudentModal(studentId) {
+            if (!canManageStudentList()) {
+                showToast("Hanya Guru dan Leader boleh menukar nama pelajar.", "error");
+                return;
+            }
+            ensureStructure();
+            const classObj = getClassDataNode(currentReadingType, currentYear, currentMonth, currentClass);
+            const student = classObj.students.find(s => s.id === studentId);
+            if (!student) return;
+
+            editingStudentId = studentId;
+            const input = document.getElementById('editStudentNameInput');
+            input.value = student.name;
+            document.getElementById('editStudentModal').classList.remove('hidden');
+            setTimeout(() => input.focus(), 50);
+        }
+
+        function closeEditStudentModal() {
+            document.getElementById('editStudentModal').classList.add('hidden');
+            editingStudentId = null;
+        }
+
+        function handleEditStudentName(e) {
+            e.preventDefault();
+            if (!editingStudentId) return;
+            const newName = document.getElementById('editStudentNameInput').value.trim();
+            if (!newName) return;
+
+            ensureStructure();
+            const classObj = getClassDataNode(currentReadingType, currentYear, currentMonth, currentClass);
+            const student = classObj.students.find(s => s.id === editingStudentId);
+            if (student) {
+                student.name = newName;
+                saveDatabaseToStorage();
+                renderActiveWorkspace();
+                showToast("Nama pelajar berjaya dikemas kini!");
+            }
+            closeEditStudentModal();
+        }
+
+        function deleteStudent(studentId) {
+            if (!canManageStudentList()) {
+                showToast("Hanya Guru dan Leader boleh memadam nama pelajar.", "error");
+                return;
+            }
+            ensureStructure();
+            const classObj = getClassDataNode(currentReadingType, currentYear, currentMonth, currentClass);
+            const student = classObj.students.find(s => s.id === studentId);
+            const studentName = student ? student.name : "pelajar ini";
+
+            openCustomConfirm(
+                "Padam Nama Pelajar",
+                `Adakah anda pasti ingin memadam "${studentName}" beserta semua rekod bacaan bulan ini?`,
+                () => {
+                    classObj.students = classObj.students.filter(s => s.id !== studentId);
+                    if (classObj.records[studentId]) delete classObj.records[studentId];
+                    saveDatabaseToStorage();
+                    renderActiveWorkspace();
+                    showToast(`"${studentName}" berjaya dipadam!`);
+                }
+            );
+        }
+
+        // --- CUSTOM CONFIRMATION MODAL ---
+        function openCustomConfirm(title, message, onConfirm) {
+            document.getElementById('confirmModalTitle').textContent = title;
+            document.getElementById('confirmModalMessage').textContent = message;
+            pendingConfirmCallback = onConfirm;
+            const actionBtn = document.getElementById('confirmModalActionBtn');
+            actionBtn.onclick = () => {
+                const cb = pendingConfirmCallback;
+                closeCustomConfirm();
+                if (typeof cb === 'function') cb();
+            };
+            document.getElementById('customConfirmModal').classList.remove('hidden');
+        }
+
+        function closeCustomConfirm() {
+            document.getElementById('customConfirmModal').classList.add('hidden');
+            pendingConfirmCallback = null;
+        }
+
+        // --- DAILY RECORD MODAL ---
+        function openDayModal(studentId, dayNum) {
+            if (isCurrentClassLocked()) {
+                showToast("Rekod kelas ini telah dikunci.", "error");
+                return;
+            }
+            ensureStructure();
+            activeEditingCell = { studentId, dayNum };
+            const classObj = getClassDataNode(currentReadingType, currentYear, currentMonth, currentClass);
+            const student = classObj.students.find(s => s.id === studentId);
+            if (!student) return;
+
+            const existingRec = classObj.records[studentId]?.[dayNum] || { status: 'Hadir', book: '', page: '' };
+
+            document.getElementById('modalStudentNameTitle').textContent = student.name;
+            document.getElementById('modalDayDateSubtitle').textContent = `Hari ke-${dayNum} (${dayNum} ${MONTHS[currentMonth]} ${currentYear})`;
+            document.getElementById('modalStatusSelect').value = existingRec.status || 'Hadir';
+
+            setupModalBookField(existingRec.status || 'Hadir', existingRec.book);
+            document.getElementById('modalPageInput').value = existingRec.page || '';
+
+            document.getElementById('dayModal').classList.remove('hidden');
+        }
+
+        function closeDayModal() {
+            document.getElementById('dayModal').classList.add('hidden');
+            activeEditingCell = null;
+        }
+
+        function onModalStatusChange(status) {
+            const currentBookVal = document.getElementById('modalBookSelect') ? document.getElementById('modalBookSelect').value : '';
+            setupModalBookField(status, currentBookVal);
+        }
+
+        function setupModalBookField(status, selectedBook) {
+            const container = document.getElementById('modalBookSelectionContainer');
+            const bookFieldsGroup = document.getElementById('modalBookFieldsGroup');
+            const pageInput = document.getElementById('modalPageInput');
+
+            if (status !== 'Hadir') {
+                bookFieldsGroup.classList.add('hidden');
+                if (pageInput) pageInput.removeAttribute('required');
+                const modalBookSelect = document.getElementById('modalBookSelect');
+                if (modalBookSelect) modalBookSelect.removeAttribute('required');
+                return;
+            } else {
+                bookFieldsGroup.classList.remove('hidden');
+                if (pageInput) pageInput.setAttribute('required', 'required');
+            }
+
+            if (currentReadingType === 'roketkidz') {
+                let opts = ROKETKIDZ_BOOKS.map(b => `<option value="${b}" ${b === selectedBook ? 'selected' : ''}>${b}</option>`).join('');
+                container.innerHTML = `
+                    <label class="block text-[11px] font-bold text-pastel-grey uppercase tracking-wider mb-1.5">Pilihan Buku Membaca</label>
+                    <select id="modalBookSelect" required class="w-full bg-pastel-bg border border-pastel-border rounded-2xl px-4 py-3 text-xs font-bold text-pastel-charcoal focus:outline-none focus:ring-2 focus:ring-pastel-lavender">
+                        <option value="">-- Sila Pilih Buku --</option>
+                        ${opts}
+                    </select>
+                `;
+            } else if (currentReadingType === 'mengaji') {
+                let opts = MENGAJI_BOOKS.map(b => `<option value="${b}" ${b === selectedBook ? 'selected' : ''}>${b}</option>`).join('');
+                container.innerHTML = `
+                    <label class="block text-[11px] font-bold text-pastel-grey uppercase tracking-wider mb-1.5">Pilihan Tahap Mengaji / Iqra</label>
+                    <select id="modalBookSelect" required class="w-full bg-pastel-bg border border-pastel-border rounded-2xl px-4 py-3 text-xs font-bold text-pastel-charcoal focus:outline-none focus:ring-2 focus:ring-pastel-lavender">
+                        <option value="">-- Sila Pilih Tahap --</option>
+                        ${opts}
+                    </select>
+                `;
+            } else {
+                container.innerHTML = `
+                    <label class="block text-[11px] font-bold text-pastel-grey uppercase tracking-wider mb-1.5">Nama / Nombor Buku Tuisyen</label>
+                    <input type="text" id="modalBookSelect" value="${escapeHtml(selectedBook || '')}" placeholder="Contoh: Modul Asas 1" required class="w-full bg-pastel-bg border border-pastel-border rounded-2xl px-4 py-3 text-xs font-bold text-pastel-charcoal focus:outline-none focus:ring-2 focus:ring-pastel-lavender">
+                `;
+            }
+        }
+
+        function handleSaveDayRecord(e) {
+            e.preventDefault();
+            if (!activeEditingCell) return;
+
+            const { studentId, dayNum } = activeEditingCell;
+            const status = document.getElementById('modalStatusSelect').value;
+
+            ensureStructure();
+            const classObj = getClassDataNode(currentReadingType, currentYear, currentMonth, currentClass);
+            if (!classObj.records[studentId]) classObj.records[studentId] = {};
+
+            if (!status) {
+                delete classObj.records[studentId][dayNum];
+            } else {
+                let book = '';
+                let page = '';
+                if (status === 'Hadir') {
+                    const bookEl = document.getElementById('modalBookSelect');
+                    const pageEl = document.getElementById('modalPageInput');
+                    book = bookEl ? bookEl.value : '';
+                    page = pageEl ? pageEl.value.trim() : '';
+                }
+                classObj.records[studentId][dayNum] = { status, book, page };
+            }
+
+            saveDatabaseToStorage();
+            closeDayModal();
+            renderActiveWorkspace();
+            showToast("Rekod harian dikemas kini & disimpan ke Google Sheets!");
+        }
+
+        function showLockedNotice() {
+            showToast("Rekod bulan ini telah dikunci oleh Leader. Suntingan tidak dibenarkan.", "error");
+        }
+
+        // --- EXPORT & DIRECT PDF SAVE TO DEVICE ---
+        function openExportReportModal() {
+            ensureStructure();
+            const totalDays = getDaysInMonth(currentYear, currentMonth);
+            const activeTeacher = getActiveDataTeacher();
+            const classData = getClassDataNode(currentReadingType, currentYear, currentMonth, currentClass, activeTeacher);
+            const content = document.getElementById('exportReportContent');
+            const isLocked = classData.lock && classData.lock.status === true;
+            const rtName = ALL_READING_TYPES.find(x => x.id === currentReadingType).name;
+            const showGroup = hasClassGrouping(currentReadingType);
+            const grpLabel = getGroupLabel(currentReadingType);
+            const grpDisplay = formatGroupValue(currentReadingType, currentClass);
+
+            let html = `
+                <div id="printableReportArea" class="bg-white p-4 sm:p-6 rounded-3xl border border-pastel-border space-y-5">
+                    <div class="text-center pb-4 border-b border-pastel-border">
+                        <h2 class="text-base sm:text-lg font-extrabold text-pastel-charcoal tracking-tight">ALFAQEH KIDZ VILLA PUTRA</h2>
+                        <p class="text-[11px] sm:text-xs font-extrabold text-pastel-grey mt-0.5 uppercase tracking-wider">REKOD BULANAN ${rtName.toUpperCase()}</p>
+                        <p class="text-xs text-pastel-charcoal mt-1">Guru: <b>${escapeHtml(activeTeacher)}</b>${showGroup ? ` | ${grpLabel}: <b>${escapeHtml(grpDisplay)}</b>` : ''} | Bulan: <b>${MONTHS[currentMonth]} ${currentYear}</b></p>
+                    </div>
+            `;
+
+            if (classData.students.length === 0) {
+                html += `<div class="text-center py-12 text-pastel-grey font-bold">Tiada data pelajar dalam rekod ini.</div>`;
+            } else {
+                html += `
+                    <div id="pdfTableScrollWrapper" class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-[9px] min-w-[1150px]">
+                            <thead>
+                                <tr class="bg-pastel-charcoal text-white font-extrabold uppercase">
+                                    <th class="py-2.5 px-2 border border-stone-700 w-10 text-center">Bil</th>
+                                    <th class="py-2.5 px-2.5 border border-stone-700 min-w-[170px]">Nama Pelajar</th>
+                `;
+                for (let d = 1; d <= totalDays; d++) {
+                    html += `<th class="py-2.5 px-1 border border-stone-700 text-center w-12">${d}</th>`;
+                }
+                html += `</tr></thead><tbody class="divide-y divide-pastel-border bg-white">`;
+
+                classData.students.forEach((student, idx) => {
+                    html += `<tr>`;
+                    html += `<td class="py-2 px-2 border border-pastel-border text-center font-bold text-pastel-grey">${idx + 1}</td>`;
+                    html += `<td class="py-2 px-2.5 border border-pastel-border font-extrabold text-pastel-charcoal">${escapeHtml(student.name)}</td>`;
+
+                    for (let d = 1; d <= totalDays; d++) {
+                        const rec = classData.records[student.id]?.[d];
+                        let cellTxt = "-";
+                        let cellStyle = "text-pastel-grey";
+                        if (rec) {
+                            if (rec.status === 'Hadir') {
+                                const bName = rec.book || 'Hadir';
+                                cellTxt = `<span class="block font-bold text-pastel-charcoal leading-tight">${escapeHtml(bName)}</span>${rec.page ? '<span class="block text-[8px] font-extrabold text-emerald-900 leading-tight">Ms ' + escapeHtml(rec.page) + '</span>' : ''}`;
+                                cellStyle = "bg-pastel-mint text-pastel-charcoal p-0.5";
+                            } else if (rec.status === 'Tidak Hadir') {
+                                cellTxt = "TH";
+                                cellStyle = "bg-pastel-pink text-pastel-charcoal font-bold";
+                            } else if (rec.status === 'Cuti Umum') {
+                                cellTxt = "CU";
+                                cellStyle = "bg-pastel-lavender text-pastel-charcoal font-bold";
+                            } else if (rec.status === 'Cuti Peristiwa') {
+                                cellTxt = "CP";
+                                cellStyle = "bg-pastel-yellow text-pastel-charcoal font-bold";
+                            }
+                        }
+                        html += `<td class="py-2 px-0.5 border border-pastel-border text-center ${cellStyle}">${cellTxt}</td>`;
+                    }
+                    html += `</tr>`;
+                });
+                html += `</tbody></table></div>`;
+            }
+
+            if (isLocked) {
+                html += `
+                    <div class="mt-6 pt-5 border-t border-pastel-border bg-pastel-mint/30 p-5 rounded-2xl border border-pastel-border flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                        <div>
+                            <div class="text-xs font-extrabold text-pastel-charcoal flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-600 text-sm"></i> Disahkan dan Dikunci oleh Pengurus / Leader</div>
+                            <div class="text-xs text-pastel-grey mt-1">Nama Leader: <b>${escapeHtml(classData.lock.leader)}</b></div>
+                            <div class="text-xs text-pastel-grey mt-0.5">Tarikh Pengesahan: <b>${escapeHtml(classData.lock.date)}</b></div>
+                        </div>
+                        ${classData.lock.signature ? `<div class="bg-white p-2.5 rounded-2xl border border-pastel-border"><span class="text-[10px] font-bold text-pastel-grey block mb-1">Tandatangan Digital:</span><img src="${classData.lock.signature}" class="h-16 object-contain"></div>` : ''}
+                    </div>
+                `;
+            } else {
+                html += `
+                    <div class="mt-6 pt-4 border-t border-pastel-border bg-pastel-yellow/30 p-4 rounded-2xl border border-pastel-border text-pastel-charcoal text-xs font-bold">
+                        <i class="fa-solid fa-triangle-exclamation mr-1.5 text-sm"></i> Rekod bulan ini belum disahkan dan dikunci oleh Leader.
+                    </div>
+                `;
+            }
+
+            html += `</div>`;
+            content.innerHTML = html;
+            document.getElementById('exportReportModal').classList.remove('hidden');
+        }
+
+        function closeExportReportModal() {
+            document.getElementById('exportReportModal').classList.add('hidden');
+        }
+
+        async function downloadMonthlyPdfToDevice() {
+            const sourceEl = document.getElementById('printableReportArea');
+            const btn = document.getElementById('downloadPdfDeviceBtn');
+            if (!sourceEl) return;
+
+            const rtObj = ALL_READING_TYPES.find(x => x.id === currentReadingType);
+            const activeTeacher = getActiveDataTeacher();
+            const safeTeacher = activeTeacher.replace(/\s+/g, '_');
+            const safeModule = rtObj ? rtObj.name.replace(/\s+/g, '_') : currentReadingType;
+            const grpDisplay = formatGroupValue(currentReadingType, currentClass);
+            const safeClass = hasClassGrouping(currentReadingType) ? `_${grpDisplay.replace(/\s+/g, '_')}` : '';
+            const safeMonth = MONTHS[currentMonth];
+            const fileName = `Rekod_${safeTeacher}_${safeModule}${safeClass}_${safeMonth}_${currentYear}.pdf`;
+
+            const originalBtnHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Menjana Fail PDF...`;
+
+            if (typeof html2pdf !== 'undefined') {
+                const offscreenHost = document.createElement('div');
+                offscreenHost.style.position = 'fixed';
+                offscreenHost.style.left = '-9999px';
+                offscreenHost.style.top = '0';
+                offscreenHost.style.width = '1420px';
+                offscreenHost.style.background = '#ffffff';
+                offscreenHost.style.padding = '16px';
+
+                const clonedReport = sourceEl.cloneNode(true);
+                clonedReport.style.width = '1388px';
+                clonedReport.style.maxWidth = 'none';
+                clonedReport.style.overflow = 'visible';
+
+                const scrollWrapper = clonedReport.querySelector('#pdfTableScrollWrapper');
+                if (scrollWrapper) {
+                    scrollWrapper.style.overflow = 'visible';
+                    scrollWrapper.style.width = '100%';
+                }
+
+                offscreenHost.appendChild(clonedReport);
+                document.body.appendChild(offscreenHost);
+
+                const opt = {
+                    margin: [6, 6, 6, 6],
+                    filename: fileName,
+                    image: { type: 'jpeg', quality: 0.98 },
+                    html2canvas: { scale: 2, useCORS: true, logging: false, windowWidth: 1420 },
+                    jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
+                };
+
+                try {
+                    await html2pdf().set(opt).from(clonedReport).save();
+                    document.body.removeChild(offscreenHost);
+                    btn.disabled = false;
+                    btn.innerHTML = originalBtnHtml;
+                    showToast(`Fail PDF "${fileName}" berjaya dimuat turun ke peranti anda!`);
+                } catch (err) {
+                    console.error("PDF generation failed, falling back to print:", err);
+                    if (document.body.contains(offscreenHost)) {
+                        document.body.removeChild(offscreenHost);
+                    }
+                    btn.disabled = false;
+                    btn.innerHTML = originalBtnHtml;
+                    window.print();
+                }
+            } else {
+                btn.disabled = false;
+                btn.innerHTML = originalBtnHtml;
+                window.print();
+            }
+        }
+
+        // --- FINAL REPORT MODAL ---
+        function openFinalReportModal() {
+            ensureStructure();
+            const totalDays = getDaysInMonth(currentYear, currentMonth);
+            const activeTeacher = getActiveDataTeacher();
+            const classData = getClassDataNode(currentReadingType, currentYear, currentMonth, currentClass, activeTeacher);
+            const content = document.getElementById('finalReportContent');
+            const showGroup = hasClassGrouping(currentReadingType);
+            const grpLabel = getGroupLabel(currentReadingType);
+            const grpDisplay = formatGroupValue(currentReadingType, currentClass);
+
+            let html = `
+                <div class="bg-pastel-bg p-5 sm:p-6 rounded-3xl border border-pastel-border flex flex-wrap justify-between items-center gap-4">
+                    <div>
+                        <h4 class="text-sm font-extrabold text-pastel-charcoal"><i class="fa-solid fa-school text-pastel-charcoal mr-2"></i> ${showGroup ? `${grpLabel}: ${escapeHtml(grpDisplay)} • ` : ''}Guru: ${escapeHtml(activeTeacher)}</h4>
+                        <p class="text-xs text-pastel-grey mt-0.5 font-bold">Modul: <b>${ALL_READING_TYPES.find(x => x.id === currentReadingType).name}</b> (${MONTHS[currentMonth]} ${currentYear})</p>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-xs font-extrabold text-pastel-charcoal bg-white px-4 py-2 rounded-2xl border border-pastel-border shadow-2xs">Jumlah Pelajar: ${classData.students.length}</span>
+                    </div>
+                </div>
+            `;
+
+            if (classData.students.length === 0) {
+                html += `<div class="text-center py-16 text-pastel-grey font-bold">Tiada data pelajar untuk dijana laporan.</div>`;
+            } else {
+                if (currentReadingType === 'roketkidz') {
+                    const levelCounts = {};
+                    ROKETKIDZ_BOOKS.forEach(b => levelCounts[b] = 0);
+
+                    classData.students.forEach(student => {
+                        let highestBook = '-';
+                        const studRecs = classData.records[student.id] || {};
+                        for (let d = 1; d <= totalDays; d++) {
+                            const rec = studRecs[d];
+                            if (rec && rec.status === 'Hadir' && rec.book) {
+                                highestBook = rec.book;
+                            }
+                        }
+                        if (levelCounts[highestBook] !== undefined) {
+                            levelCounts[highestBook]++;
+                        }
+                    });
+
+                    html += `
+                        <h5 class="text-xs font-extrabold text-pastel-charcoal uppercase tracking-wider mt-6">Pecahan Pencapaian Buku Terakhir Pelajar</h5>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+                    `;
+                    ROKETKIDZ_BOOKS.forEach(b => {
+                        html += `
+                            <div class="bg-pastel-lavender/30 p-4 sm:p-5 rounded-3xl border border-pastel-border shadow-pastel text-center">
+                                <div class="text-xs font-bold text-pastel-grey">${b}</div>
+                                <div class="text-xl sm:text-2xl font-extrabold text-pastel-charcoal mt-1">${levelCounts[b]} <span class="text-xs font-normal text-pastel-grey">pelajar</span></div>
+                            </div>
+                        `;
+                    });
+                    html += `</div>`;
+                } else if (currentReadingType === 'mengaji') {
+                    const levelCounts = {};
+                    MENGAJI_BOOKS.forEach(b => levelCounts[b] = 0);
+
+                    classData.students.forEach(student => {
+                        let highestBook = '-';
+                        const studRecs = classData.records[student.id] || {};
+                        for (let d = 1; d <= totalDays; d++) {
+                            const rec = studRecs[d];
+                            if (rec && rec.status === 'Hadir' && rec.book) {
+                                highestBook = rec.book;
+                            }
+                        }
+                        if (levelCounts[highestBook] !== undefined) {
+                            levelCounts[highestBook]++;
+                        }
+                    });
+
+                    html += `
+                        <h5 class="text-xs font-extrabold text-pastel-charcoal uppercase tracking-wider mt-6">Pecahan Pencapaian Tahap Mengaji</h5>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+                    `;
+                    MENGAJI_BOOKS.forEach(b => {
+                        html += `
+                            <div class="bg-pastel-mint/30 p-4 sm:p-5 rounded-3xl border border-pastel-border shadow-pastel text-center">
+                                <div class="text-xs font-bold text-pastel-grey">${b}</div>
+                                <div class="text-xl sm:text-2xl font-extrabold text-pastel-charcoal mt-1">${levelCounts[b]} <span class="text-xs font-normal text-pastel-grey">pelajar</span></div>
+                            </div>
+                        `;
+                    });
+                    html += `</div>`;
+                }
+
+                html += `
+                    <h5 class="text-xs font-extrabold text-pastel-charcoal uppercase tracking-wider mt-8">Rumusan Terperinci Kehadiran & Bacaan</h5>
+                    <div class="bg-white rounded-3xl border border-pastel-border overflow-x-auto shadow-pastel">
+                        <table class="w-full text-left border-collapse text-xs min-w-[560px]">
+                            <thead>
+                                <tr class="bg-pastel-bg border-b border-pastel-border text-pastel-charcoal font-extrabold">
+                                    <th class="py-3.5 px-4 sm:px-5">Nama Pelajar</th>
+                                    <th class="py-3.5 px-3 text-center">Hadir</th>
+                                    <th class="py-3.5 px-3 text-center">Tidak Hadir</th>
+                                    <th class="py-3.5 px-3 text-center">Cuti Umum</th>
+                                    <th class="py-3.5 px-3 text-center">Cuti Peristiwa</th>
+                                    <th class="py-3.5 px-4 sm:px-5">Tahap / Buku Terakhir Dicapai</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-pastel-border">
+                `;
+
+                classData.students.forEach(student => {
+                    let hadirCount = 0;
+                    let thCount = 0;
+                    let cuCount = 0;
+                    let cpCount = 0;
+                    let lastBook = '-';
+                    let lastPage = '';
+                    const studRecs = classData.records[student.id] || {};
+
+                    for (let d = 1; d <= totalDays; d++) {
+                        const rec = studRecs[d];
+                        if (rec) {
+                            if (rec.status === 'Hadir') {
+                                hadirCount++;
+                                if (rec.book) {
+                                    lastBook = rec.book;
+                                    lastPage = rec.page || '';
+                                }
+                            } else if (rec.status === 'Tidak Hadir') thCount++;
+                            else if (rec.status === 'Cuti Umum') cuCount++;
+                            else if (rec.status === 'Cuti Peristiwa') cpCount++;
+                        }
+                    }
+
+                    const lastBookDisplay = lastBook !== '-' && lastPage ? `${lastBook} (Ms ${lastPage})` : lastBook;
+
+                    html += `
+                        <tr class="hover:bg-pastel-bg/50">
+                            <td class="py-3.5 px-4 sm:px-5 font-bold text-pastel-charcoal">${escapeHtml(student.name)}</td>
+                            <td class="py-3.5 px-3 text-center font-bold text-emerald-600">${hadirCount}</td>
+                            <td class="py-3.5 px-3 text-center font-bold text-rose-600">${thCount}</td>
+                            <td class="py-3.5 px-3 text-center font-bold text-indigo-600">${cuCount}</td>
+                            <td class="py-3.5 px-3 text-center font-bold text-amber-600">${cpCount}</td>
+                            <td class="py-3.5 px-4 sm:px-5 font-bold text-pastel-charcoal">${escapeHtml(lastBookDisplay)}</td>
+                        </tr>
+                    `;
+                });
+
+                html += `</tbody></table></div>`;
+            }
+
+            content.innerHTML = html;
+            document.getElementById('finalReportModal').classList.remove('hidden');
+        }
+
+        function closeFinalReportModal() {
+            document.getElementById('finalReportModal').classList.add('hidden');
+        }
+
+        // --- LEADER VERIFICATION & SIGNATURE ---
+        function openLeaderVerificationModal() {
+            ensureStructure();
+            openLeaderVerificationModalForLeaderView(currentReadingType, currentClass);
+        }
+
+        function openLeaderVerificationModalForLeaderView(rtId, clsName) {
+            ensureStructure();
+            const activeTeacher = getActiveDataTeacher();
+            verificationTarget = { rtId, clsName, teacherName: activeTeacher };
+            const classData = getClassDataNode(rtId, currentYear, currentMonth, clsName, activeTeacher);
+            const isLocked = classData.lock && classData.lock.status === true;
+            const body = document.getElementById('leaderVerificationBody');
+            const rtName = ALL_READING_TYPES.find(x => x.id === rtId).name;
+            const showGroup = hasClassGrouping(rtId);
+            const grpLabel = getGroupLabel(rtId);
+            const grpDisplay = formatGroupValue(rtId, clsName);
+
+            let html = `
+                <div class="bg-pastel-bg p-5 rounded-3xl border border-pastel-border space-y-1">
+                    <h4 class="text-xs font-extrabold text-pastel-charcoal uppercase tracking-wider">Maklumat Rekod</h4>
+                    <p class="text-xs font-bold text-pastel-charcoal">Guru: <b>${escapeHtml(activeTeacher)}</b></p>
+                    <p class="text-xs font-bold text-pastel-charcoal">Modul: <b>${rtName}</b>${showGroup ? ` | ${grpLabel}: <b>${escapeHtml(grpDisplay)}</b>` : ''} (${MONTHS[currentMonth]} ${currentYear})</p>
+                    <p class="text-xs font-extrabold mt-2 ${isLocked ? 'text-emerald-600' : 'text-amber-600'}">
+                        ${isLocked ? `<i class="fa-solid fa-circle-check"></i> Telah Disahkan dan Dikunci pada ${escapeHtml(classData.lock.date)}` : `<i class="fa-solid fa-circle-exclamation"></i> Belum Disahkan (Rekod Terbuka)`}
+                    </p>
+                </div>
+            `;
+
+            if (isLocked) {
+                html += `
+                    <div class="space-y-4">
+                        <div class="text-xs text-pastel-grey font-bold">Disahkan oleh Leader: <b>${escapeHtml(classData.lock.leader)}</b></div>
+                        ${classData.lock.signature ? `<div><span class="text-xs font-extrabold text-pastel-charcoal block mb-2">Tandatangan Digital:</span><img src="${classData.lock.signature}" class="border border-pastel-border rounded-3xl bg-pastel-bg max-h-28 object-contain w-full p-2"></div>` : ''}
+                        ${currentUserRole === 'leader' ? `
+                            <button type="button" onclick="unlockClassRecord()" class="w-full bg-rose-500 hover:bg-rose-600 text-white font-bold py-3 rounded-2xl text-xs transition-all shadow-md">
+                                <i class="fa-solid fa-lock-open mr-2"></i> Buka Semula Kunci (Unlock)
+                            </button>
+                        ` : ''}
+                    </div>
+                `;
+            } else {
+                if (currentUserRole !== 'leader') {
+                    html += `
+                        <div class="p-5 bg-pastel-yellow/30 border border-pastel-border rounded-3xl text-pastel-charcoal text-xs font-bold">
+                            <i class="fa-solid fa-triangle-exclamation mr-2 text-sm"></i> Hanya <b>Leader</b> sahaja yang boleh melakukan pengesahan dan mengunci rekod bulanan kelas ini.
+                        </div>
+                    `;
+                } else {
+                    html += `
+                        <form onsubmit="handleLeaderSignAndLock(event)" class="space-y-4">
+                            <div>
+                                <label class="block text-[11px] font-bold text-pastel-grey uppercase tracking-wider mb-1.5">Kata Laluan Leader</label>
+                                <input type="password" id="leaderVerifyPassword" placeholder="Masukkan kata laluan (98765)" required class="w-full bg-pastel-bg border border-pastel-border rounded-2xl px-4 py-3 text-xs font-bold text-pastel-charcoal focus:outline-none focus:ring-2 focus:ring-pastel-lavender">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-pastel-grey uppercase tracking-wider mb-1.5">Tandatangan Digital Leader</label>
+                                <div class="border border-pastel-border rounded-3xl overflow-hidden bg-white touch-none shadow-inner">
+                                    <canvas id="signatureCanvas" width="420" height="150" class="w-full cursor-crosshair"></canvas>
+                                </div>
+                                <div class="flex justify-between items-center mt-2">
+                                    <span class="text-[10px] text-pastel-grey font-bold">Tandatangan di dalam kotak di atas</span>
+                                    <button type="button" onclick="clearSignatureCanvas()" class="text-xs text-rose-600 hover:text-rose-700 font-bold">Padam / Reset</button>
+                                </div>
+                            </div>
+                            <div id="leaderVerifyError" class="text-rose-600 text-xs font-bold hidden"></div>
+                            <button type="submit" class="w-full bg-pastel-lavender hover:bg-pastel-lavenderDark text-pastel-charcoal font-extrabold py-3.5 rounded-2xl text-xs transition-all shadow-pastel flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-shield-check text-sm"></i> Sahkan & Kunci Rekod Bulan Ini
+                            </button>
+                        </form>
+                    `;
+                }
+            }
+
+            body.innerHTML = html;
+            document.getElementById('leaderVerificationModal').classList.remove('hidden');
+
+            if (!isLocked && currentUserRole === 'leader') {
+                setTimeout(initSignatureCanvas, 100);
+            }
+        }
+
+        function closeLeaderVerificationModal() {
+            document.getElementById('leaderVerificationModal').classList.add('hidden');
+            verificationTarget = null;
+        }
+
+        function initSignatureCanvas() {
+            const canvas = document.getElementById('signatureCanvas');
+            if (!canvas) return;
+            signaturePadCtx = canvas.getContext('2d');
+            signaturePadCtx.strokeStyle = '#34343D';
+            signaturePadCtx.lineWidth = 3;
+            signaturePadCtx.lineCap = 'round';
+
+            function getCanvasCoords(clientX, clientY) {
+                const rect = canvas.getBoundingClientRect();
+                const scaleX = canvas.width / (rect.width || canvas.width);
+                const scaleY = canvas.height / (rect.height || canvas.height);
+                return {
+                    x: (clientX - rect.left) * scaleX,
+                    y: (clientY - rect.top) * scaleY
+                };
+            }
+
+            canvas.onmousedown = (e) => {
+                isDrawing = true;
+                const pos = getCanvasCoords(e.clientX, e.clientY);
+                signaturePadCtx.beginPath();
+                signaturePadCtx.moveTo(pos.x, pos.y);
+            };
+            canvas.onmousemove = (e) => {
+                if (!isDrawing) return;
+                const pos = getCanvasCoords(e.clientX, e.clientY);
+                signaturePadCtx.lineTo(pos.x, pos.y);
+                signaturePadCtx.stroke();
+            };
+            canvas.onmouseup = () => { isDrawing = false; };
+            canvas.onmouseleave = () => { isDrawing = false; };
+
+            canvas.ontouchstart = (e) => {
+                e.preventDefault();
+                isDrawing = true;
+                const touch = e.touches[0];
+                const pos = getCanvasCoords(touch.clientX, touch.clientY);
+                signaturePadCtx.beginPath();
+                signaturePadCtx.moveTo(pos.x, pos.y);
+            };
+            canvas.ontouchmove = (e) => {
+                e.preventDefault();
+                if (!isDrawing) return;
+                const touch = e.touches[0];
+                const pos = getCanvasCoords(touch.clientX, touch.clientY);
+                signaturePadCtx.lineTo(pos.x, pos.y);
+                signaturePadCtx.stroke();
+            };
+            canvas.ontouchend = (e) => {
+                e.preventDefault();
+                isDrawing = false;
+            };
+        }
+
+        function clearSignatureCanvas() {
+            const canvas = document.getElementById('signatureCanvas');
+            if (!canvas || !signaturePadCtx) return;
+            signaturePadCtx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        function handleLeaderSignAndLock(e) {
+            e.preventDefault();
+            const pass = document.getElementById('leaderVerifyPassword').value;
+            const errDiv = document.getElementById('leaderVerifyError');
+
+            if (pass !== "98765") {
+                errDiv.textContent = "Kata laluan leader salah (Guna 98765).";
+                errDiv.classList.remove('hidden');
+                return;
+            }
+
+            const canvas = document.getElementById('signatureCanvas');
+            const signatureDataUrl = canvas ? canvas.toDataURL() : '';
+
+            ensureStructure();
+            const targetRt = verificationTarget ? verificationTarget.rtId : currentReadingType;
+            const targetCls = verificationTarget ? verificationTarget.clsName : currentClass;
+            const targetTeacher = verificationTarget?.teacherName || getActiveDataTeacher();
+            const classObj = getClassDataNode(targetRt, currentYear, currentMonth, targetCls, targetTeacher);
+            const nowStr = new Date().toLocaleDateString('ms-MY', { day: 'numeric', month: 'long', year: 'numeric' });
+
+            classObj.lock = {
+                status: true,
+                date: nowStr,
+                leader: 'NUR FARHANNA BINTI ZULKIFLI',
+                signature: signatureDataUrl
+            };
+
+            saveDatabaseToStorage();
+            closeLeaderVerificationModal();
+            renderActiveWorkspace();
+            showToast("Rekod kelas telah berjaya disahkan, ditandatangani dan dikunci!");
+        }
+
+        function unlockClassRecord() {
+            const targetRt = verificationTarget ? verificationTarget.rtId : currentReadingType;
+            const targetCls = verificationTarget ? verificationTarget.clsName : currentClass;
+            const targetTeacher = verificationTarget?.teacherName || getActiveDataTeacher();
+            const labelDesc = hasClassGrouping(targetRt)
+                ? `kelas "${targetCls}" (${targetTeacher})`
+                : `rekod ${ALL_READING_TYPES.find(x => x.id === targetRt)?.name || ''} (${targetTeacher})`;
+
+            openCustomConfirm(
+                "Buka Kunci Rekod",
+                `Adakah anda pasti ingin membuka semula kunci ${labelDesc} untuk suntingan guru?`,
+                () => {
+                    ensureStructure();
+                    const classObj = getClassDataNode(targetRt, currentYear, currentMonth, targetCls, targetTeacher);
+                    classObj.lock = { status: false, date: '', leader: '', signature: '' };
+                    saveDatabaseToStorage();
+                    closeLeaderVerificationModal();
+                    renderActiveWorkspace();
+                    showToast("Rekod telah dibuka semula.");
+                }
+            );
+        }
+
+        // --- TOAST ---
+        function showToast(msg, type = 'success') {
+            const toast = document.getElementById('toastNotification');
+            const msgSpan = document.getElementById('toastMessage');
+            const icon = document.getElementById('toastIcon');
+
+            msgSpan.textContent = msg;
+            if (type === 'error') {
+                icon.className = "fa-solid fa-circle-exclamation text-rose-400 text-base shrink-0";
+            } else {
+                icon.className = "fa-solid fa-circle-check text-pastel-lavender text-base shrink-0";
+            }
+
+            toast.classList.remove('translate-y-20', 'opacity-0', 'pointer-events-none');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0', 'pointer-events-none');
+            }, 3000);
+        }
+
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+    </script>
+</body>
+</html>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Alfaqeh Kidz Villa Putra - Sistem Rekod Bacaan, Mengaji Dan Tuisyen</title>
