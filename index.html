@@ -43,6 +43,10 @@
         };
     </script>
     <style>
+        html, body {
+            max-width: 100%;
+            overflow-x: hidden;
+        }
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
             min-height: 100vh;
@@ -55,6 +59,13 @@
         ::-webkit-scrollbar-thumb { background: #DCD5F5; border-radius: 3px; }
         ::-webkit-scrollbar-thumb:hover { background: #c7bbed; }
         .sidebar-transition { transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1); }
+
+        /* Elak pelayar telefon (iOS/Android) auto-zoom & mengalihkan paparan bila tekan kotak input */
+        @media (max-width: 640px) {
+            input, select, textarea {
+                font-size: 16px !important;
+            }
+        }
 
         @media print {
             body * { visibility: hidden; }
@@ -74,23 +85,23 @@
 <body class="bg-pastel-bg text-pastel-charcoal min-h-screen flex flex-col antialiased selection:bg-pastel-lavender selection:text-pastel-charcoal">
 
     <!-- LOGIN OVERLAY (Direct Entry) -->
-    <div id="loginOverlay" class="fixed inset-0 z-50 flex items-center justify-center bg-pastel-bg p-4 overflow-y-auto">
+    <div id="loginOverlay" class="fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-pastel-bg px-3 py-6 sm:p-4 overflow-y-auto">
         <!-- Decorative Pastel Blobs -->
         <div class="fixed -top-32 -left-32 w-96 h-96 bg-pastel-lavender/40 rounded-full blur-3xl pointer-events-none"></div>
         <div class="fixed bottom-0 -right-32 w-96 h-96 bg-pastel-pink/40 rounded-full blur-3xl pointer-events-none"></div>
 
-        <div class="bg-white rounded-3xl shadow-2xl border border-pastel-border w-full max-w-md p-6 sm:p-8 relative my-auto overflow-hidden z-10">
+        <div class="bg-white rounded-3xl shadow-2xl border border-pastel-border w-full max-w-md p-5 sm:p-8 relative my-auto overflow-hidden z-10">
             <!-- Top Pastel Accent Bar -->
             <div class="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-pastel-lavender via-pastel-pink to-pastel-mint"></div>
 
             <div class="text-center mb-6 pt-2">
-                <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-pastel-lavender text-pastel-charcoal text-2xl font-extrabold mb-3 shadow-sm">
+                <div class="inline-flex items-center justify-center w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-pastel-lavender text-pastel-charcoal text-xl sm:text-2xl font-extrabold mb-3 shadow-sm">
                     <i class="fa-solid fa-graduation-cap"></i>
                 </div>
-                <h1 class="text-xl font-extrabold text-pastel-charcoal tracking-tight">Alfaqeh Kidz Villa Putra</h1>
-                <p class="text-[11px] text-pastel-grey mt-1 font-bold uppercase tracking-widest">Sistem Rekod Bacaan, Mengaji Dan Tuisyen</p>
-                <div class="mt-2.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pastel-mint/60 text-pastel-charcoal text-[10px] font-extrabold">
-                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Google Sheets Cloud Sync Aktif
+                <h1 class="text-lg sm:text-xl font-extrabold text-pastel-charcoal tracking-tight">Alfaqeh Kidz Villa Putra</h1>
+                <p class="text-[10px] sm:text-xs text-pastel-grey mt-1 font-extrabold uppercase tracking-wider">Sistem Rekod Bacaan, Mengaji Dan Tuisyen</p>
+                <div class="mt-3 inline-flex items-center gap-1.5 bg-pastel-mint/60 text-pastel-charcoal px-3 py-1 rounded-full text-[10px] font-extrabold border border-pastel-border">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Google Sheets Sync Aktif
                 </div>
             </div>
 
@@ -110,7 +121,7 @@
             <!-- Guru Login Form -->
             <form id="guruLoginForm" onsubmit="handleGuruLogin(event)" class="space-y-4">
                 <div>
-                    <div class="flex items-center justify-between mb-1.5">
+                    <div class="flex items-center justify-between gap-2 mb-1.5 flex-wrap">
                         <label class="block text-[11px] font-bold text-pastel-grey uppercase tracking-wider">Pilih Nama Guru</label>
                         <button type="button" onclick="openAddTeacherModal()" class="text-[11px] font-extrabold text-indigo-700 hover:text-indigo-900 bg-pastel-lavender/60 hover:bg-pastel-lavender px-2.5 py-1 rounded-xl transition-all flex items-center gap-1">
                             <i class="fa-solid fa-user-plus"></i> + Tambah Nama Guru
@@ -160,45 +171,45 @@
     </div>
 
     <!-- MAIN APP WRAPPER -->
-    <div id="mainAppWrapper" class="flex-grow flex flex-col min-h-screen hidden">
+    <div id="mainAppWrapper" class="flex-grow flex flex-col min-h-screen max-w-full overflow-x-hidden hidden">
         <!-- Top Navbar -->
-        <header class="bg-white border-b border-pastel-border px-4 sm:px-8 py-3.5 flex justify-between items-center shadow-pastel z-30 shrink-0 gap-2">
-            <div class="flex items-center space-x-3">
-                <button onclick="toggleSidebarCollapse()" class="text-pastel-grey hover:text-pastel-charcoal p-2.5 rounded-xl transition-all hover:bg-pastel-bg border border-pastel-border" title="Buka / Tutup Menu">
+        <header class="bg-white border-b border-pastel-border px-3 sm:px-8 py-3 sm:py-3.5 flex justify-between items-center shadow-pastel z-30 shrink-0 gap-2">
+            <div class="flex items-center space-x-2 sm:space-x-3 min-w-0">
+                <button onclick="toggleSidebarCollapse()" class="text-pastel-grey hover:text-pastel-charcoal p-2 sm:p-2.5 rounded-xl transition-all hover:bg-pastel-bg border border-pastel-border shrink-0" title="Buka / Tutup Menu">
                     <i class="fa-solid fa-bars text-sm"></i>
                 </button>
-                <div class="flex items-center space-x-2.5">
-                    <div class="bg-pastel-lavender text-pastel-charcoal w-9 h-9 rounded-xl flex items-center justify-center shadow-2xs font-extrabold text-sm shrink-0">
+                <div class="flex items-center space-x-2 sm:space-x-2.5 min-w-0">
+                    <div class="bg-pastel-lavender text-pastel-charcoal w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center shadow-2xs font-extrabold text-xs sm:text-sm shrink-0">
                         <i class="fa-solid fa-graduation-cap"></i>
                     </div>
-                    <div>
-                        <h1 class="text-xs sm:text-sm font-extrabold tracking-tight text-pastel-charcoal">Alfaqeh Kidz Villa Putra</h1>
-                        <p class="text-[10px] text-pastel-grey font-bold uppercase tracking-wider">Sistem Rekod Bacaan, Mengaji Dan Tuisyen • <span id="headerCurrentDate">Rabu, 16 Dis 2026</span></p>
+                    <div class="min-w-0">
+                        <h1 class="text-xs sm:text-sm font-extrabold tracking-tight text-pastel-charcoal truncate">Alfaqeh Kidz Villa Putra</h1>
+                        <p class="text-[9px] sm:text-[10px] text-pastel-grey font-bold uppercase tracking-wider truncate"><span class="hidden sm:inline">Sistem Rekod Bacaan, Mengaji Dan Tuisyen • </span><span id="headerCurrentDate">Rabu, 16 Dis 2026</span></p>
                     </div>
                 </div>
             </div>
 
             <!-- Right Actions: Cloud Sync Status, Manual Sync, User Profile, Logout -->
-            <div class="flex items-center gap-2 sm:gap-3 flex-wrap justify-end">
-                <button id="cloudSyncBadgeBtn" onclick="syncFromGoogleSheets(true)" class="inline-flex items-center gap-1.5 bg-pastel-mint/70 hover:bg-pastel-mint text-pastel-charcoal px-3 py-1.5 rounded-2xl border border-pastel-border text-[11px] font-extrabold transition-all" title="Klik untuk muat turun data terkini dari Google Sheets">
+            <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
+                <button id="cloudSyncBadgeBtn" onclick="syncFromGoogleSheets(true)" class="inline-flex items-center gap-1.5 bg-pastel-mint/70 hover:bg-pastel-mint text-pastel-charcoal px-2.5 sm:px-3 py-1.5 rounded-2xl border border-pastel-border text-[11px] font-extrabold transition-all" title="Klik untuk muat turun data terkini dari Google Sheets">
                     <i id="cloudSyncIcon" class="fa-solid fa-cloud-arrow-down text-emerald-700"></i>
                     <span id="cloudSyncText" class="hidden sm:inline">Sheets Sync</span>
                 </button>
 
-                <div class="flex items-center gap-2 bg-pastel-bg px-3 py-1.5 rounded-2xl border border-pastel-border text-xs font-bold text-pastel-charcoal">
+                <div class="flex items-center gap-1.5 sm:gap-2 bg-pastel-bg px-2 sm:px-3 py-1.5 rounded-2xl border border-pastel-border text-xs font-bold text-pastel-charcoal">
                     <div class="w-6 h-6 rounded-full bg-pastel-lavender flex items-center justify-center text-[10px] font-extrabold uppercase shrink-0" id="userAvatarInitial">F</div>
                     <span id="activeUserDisplay" class="hidden md:inline max-w-[140px] truncate">Cikgu Farhanna</span>
-                    <span id="activeRoleBadge" class="bg-pastel-lavender text-pastel-charcoal px-2 py-0.5 rounded-md text-[9px] uppercase font-extrabold">GURU</span>
+                    <span id="activeRoleBadge" class="bg-pastel-lavender text-pastel-charcoal px-1.5 sm:px-2 py-0.5 rounded-md text-[9px] uppercase font-extrabold">GURU</span>
                 </div>
 
-                <button onclick="logoutApp()" class="bg-pastel-bg hover:bg-pastel-pink hover:text-rose-900 text-pastel-grey px-3 py-1.5 rounded-2xl text-xs font-bold transition-all border border-pastel-border flex items-center gap-1.5">
+                <button onclick="logoutApp()" class="bg-pastel-bg hover:bg-pastel-pink hover:text-rose-900 text-pastel-grey px-2.5 sm:px-3 py-1.5 rounded-2xl text-xs font-bold transition-all border border-pastel-border flex items-center gap-1.5" title="Keluar">
                     <i class="fa-solid fa-power-off text-xs"></i> <span class="hidden sm:inline">Keluar</span>
                 </button>
             </div>
         </header>
 
         <!-- Main Layout Body -->
-        <div class="flex-grow flex flex-col lg:flex-row bg-pastel-bg overflow-hidden">
+        <div class="flex-grow flex flex-col lg:flex-row bg-pastel-bg overflow-x-hidden">
             <!-- Collapsible Pastel Sidebar Navigation -->
             <aside id="mainSidebar" class="w-full lg:w-72 bg-white border-b lg:border-b-0 lg:border-r border-pastel-border flex flex-col shrink-0 shadow-pastel sidebar-transition z-20">
                 <div class="p-4 border-b border-pastel-border bg-white flex items-center justify-between">
@@ -217,15 +228,15 @@
             </aside>
 
             <!-- Main Workspace Area -->
-            <main class="flex-grow flex flex-col min-w-0 bg-pastel-bg pb-16 overflow-y-auto" id="mainWorkspaceArea">
+            <main class="flex-grow flex flex-col min-w-0 max-w-full bg-pastel-bg pb-16 overflow-y-auto" id="mainWorkspaceArea">
                 <!-- Dynamically rendered view -->
             </main>
         </div>
     </div>
 
     <!-- MODAL: ADD STUDENT -->
-    <div id="addStudentModal" class="fixed inset-0 z-50 flex items-center justify-center bg-pastel-charcoal/30 backdrop-blur-sm p-4 hidden overflow-y-auto">
-        <div class="bg-white rounded-3xl shadow-2xl border border-pastel-border w-full max-w-md p-6 sm:p-8 my-auto relative">
+    <div id="addStudentModal" class="fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-pastel-charcoal/30 backdrop-blur-sm px-3 py-6 sm:p-4 hidden overflow-y-auto">
+        <div class="bg-white rounded-3xl shadow-2xl border border-pastel-border w-full max-w-md p-5 sm:p-8 my-auto relative">
             <div class="flex justify-between items-center mb-5 pb-3 border-b border-pastel-border">
                 <div>
                     <h3 class="text-sm font-extrabold text-pastel-charcoal flex items-center gap-2">
@@ -249,8 +260,8 @@
     </div>
 
     <!-- MODAL: RENAME STUDENT -->
-    <div id="editStudentModal" class="fixed inset-0 z-50 flex items-center justify-center bg-pastel-charcoal/30 backdrop-blur-sm p-4 hidden overflow-y-auto">
-        <div class="bg-white rounded-3xl shadow-2xl border border-pastel-border w-full max-w-md p-6 sm:p-8 my-auto relative">
+    <div id="editStudentModal" class="fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-pastel-charcoal/30 backdrop-blur-sm px-3 py-6 sm:p-4 hidden overflow-y-auto">
+        <div class="bg-white rounded-3xl shadow-2xl border border-pastel-border w-full max-w-md p-5 sm:p-8 my-auto relative">
             <div class="flex justify-between items-center mb-5 pb-3 border-b border-pastel-border">
                 <h3 class="text-sm font-extrabold text-pastel-charcoal flex items-center gap-2">
                     <i class="fa-solid fa-pen-to-square text-pastel-charcoal"></i> Tukar Nama Pelajar (Rename)
@@ -271,8 +282,8 @@
     </div>
 
     <!-- MODAL: CUSTOM CONFIRMATION -->
-    <div id="customConfirmModal" class="fixed inset-0 z-50 flex items-center justify-center bg-pastel-charcoal/40 backdrop-blur-sm p-4 hidden overflow-y-auto">
-        <div class="bg-white rounded-3xl shadow-2xl border border-pastel-border w-full max-w-md p-6 sm:p-8 my-auto relative">
+    <div id="customConfirmModal" class="fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-pastel-charcoal/40 backdrop-blur-sm px-3 py-6 sm:p-4 hidden overflow-y-auto">
+        <div class="bg-white rounded-3xl shadow-2xl border border-pastel-border w-full max-w-md p-5 sm:p-8 my-auto relative">
             <div class="flex items-center gap-3 mb-4">
                 <div class="w-10 h-10 rounded-2xl bg-pastel-pink text-rose-900 flex items-center justify-center text-base shrink-0">
                     <i class="fa-solid fa-triangle-exclamation"></i>
@@ -288,8 +299,8 @@
     </div>
 
     <!-- MODAL: EDIT DAILY RECORD -->
-    <div id="dayModal" class="fixed inset-0 z-50 flex items-center justify-center bg-pastel-charcoal/30 backdrop-blur-sm p-4 hidden overflow-y-auto">
-        <div class="bg-white rounded-3xl shadow-2xl border border-pastel-border w-full max-w-md p-6 sm:p-8 my-auto relative">
+    <div id="dayModal" class="fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-pastel-charcoal/30 backdrop-blur-sm px-3 py-6 sm:p-4 hidden overflow-y-auto">
+        <div class="bg-white rounded-3xl shadow-2xl border border-pastel-border w-full max-w-md p-5 sm:p-8 my-auto relative">
             <div class="flex justify-between items-center mb-5 pb-3 border-b border-pastel-border">
                 <div>
                     <h3 id="modalStudentNameTitle" class="text-sm font-extrabold text-pastel-charcoal">Nama Pelajar</h3>
@@ -327,8 +338,8 @@
     </div>
 
     <!-- MODAL: FINAL REPORT -->
-    <div id="finalReportModal" class="fixed inset-0 z-50 flex items-center justify-center bg-pastel-charcoal/30 backdrop-blur-sm p-4 hidden overflow-y-auto">
-        <div class="bg-white rounded-3xl shadow-2xl border border-pastel-border w-full max-w-4xl p-6 sm:p-8 max-h-[90vh] flex flex-col my-auto">
+    <div id="finalReportModal" class="fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-pastel-charcoal/30 backdrop-blur-sm px-3 py-6 sm:p-4 hidden overflow-y-auto">
+        <div class="bg-white rounded-3xl shadow-2xl border border-pastel-border w-full max-w-4xl p-5 sm:p-8 max-h-[90vh] flex flex-col my-auto">
             <div class="flex justify-between items-center mb-5 pb-3 border-b border-pastel-border shrink-0">
                 <h3 class="text-sm font-extrabold text-pastel-charcoal flex items-center gap-2">
                     <i class="fa-solid fa-chart-pie text-pastel-charcoal"></i> Laporan Akhir Kelas & Rumusan Pencapaian
@@ -343,23 +354,23 @@
     </div>
 
     <!-- MODAL: EXPORT / SAVE PDF MONTHLY RECORD SHEET -->
-    <div id="exportReportModal" class="fixed inset-0 z-50 flex items-center justify-center bg-pastel-charcoal/30 backdrop-blur-sm p-4 hidden overflow-y-auto">
-        <div class="bg-white rounded-3xl shadow-2xl border border-pastel-border w-full max-w-6xl p-6 sm:p-8 max-h-[95vh] flex flex-col my-auto">
-            <div class="flex flex-wrap justify-between items-center gap-3 mb-5 pb-3 border-b border-pastel-border shrink-0">
-                <h3 class="text-sm font-extrabold text-pastel-charcoal flex items-center gap-2">
+    <div id="exportReportModal" class="fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-pastel-charcoal/30 backdrop-blur-sm px-3 py-6 sm:p-4 hidden overflow-y-auto">
+        <div class="bg-white rounded-3xl shadow-2xl border border-pastel-border w-full max-w-6xl p-5 sm:p-8 max-h-[92vh] flex flex-col my-auto">
+            <div class="flex flex-wrap justify-between items-center gap-2.5 mb-4 sm:mb-5 pb-3 border-b border-pastel-border shrink-0">
+                <h3 class="text-xs sm:text-sm font-extrabold text-pastel-charcoal flex items-center gap-2">
                     <i class="fa-solid fa-file-pdf text-rose-600"></i> Paparan Rekod Sebulan & Pengesahan Rasmi
                 </h3>
-                <div class="flex items-center gap-2 flex-wrap">
-                    <button id="downloadPdfDeviceBtn" onclick="downloadMonthlyPdfToDevice()" class="px-4 py-2.5 bg-pastel-lavender hover:bg-pastel-lavenderDark text-pastel-charcoal font-extrabold text-xs rounded-2xl transition-all flex items-center gap-2 shadow-xs">
-                        <i class="fa-solid fa-download"></i> Simpan PDF dalam Peranti
+                <div class="flex items-center gap-2 flex-wrap w-full sm:w-auto justify-end">
+                    <button id="downloadPdfDeviceBtn" onclick="downloadMonthlyPdfToDevice()" class="px-3 sm:px-4 py-2 sm:py-2.5 bg-pastel-lavender hover:bg-pastel-lavenderDark text-pastel-charcoal font-extrabold text-xs rounded-2xl transition-all flex items-center gap-1.5 shadow-xs">
+                        <i class="fa-solid fa-download"></i> Simpan PDF
                     </button>
-                    <button onclick="window.print()" class="px-4 py-2.5 bg-pastel-bg hover:bg-pastel-border text-pastel-charcoal font-bold text-xs rounded-2xl transition-all flex items-center gap-2 border border-pastel-border">
-                        <i class="fa-solid fa-print"></i> Cetak / Print
+                    <button onclick="window.print()" class="px-3 sm:px-4 py-2 sm:py-2.5 bg-pastel-bg hover:bg-pastel-border text-pastel-charcoal font-bold text-xs rounded-2xl transition-all flex items-center gap-1.5 border border-pastel-border">
+                        <i class="fa-solid fa-print"></i> Cetak
                     </button>
                     <button onclick="closeExportReportModal()" class="text-pastel-grey hover:text-pastel-charcoal text-sm font-bold p-1.5"><i class="fa-solid fa-xmark text-base"></i></button>
                 </div>
             </div>
-            <div id="exportReportContent" class="overflow-y-auto flex-grow space-y-6 pr-2"></div>
+            <div id="exportReportContent" class="overflow-y-auto flex-grow space-y-6 pr-1"></div>
             <div class="pt-4 border-t border-pastel-border flex justify-end shrink-0">
                 <button onclick="closeExportReportModal()" class="px-5 py-2.5 bg-pastel-bg hover:bg-pastel-border text-pastel-charcoal font-bold text-xs rounded-2xl transition-all">Tutup</button>
             </div>
@@ -367,8 +378,8 @@
     </div>
 
     <!-- MODAL: LEADER VERIFICATION WITH SIGNATURE -->
-    <div id="leaderVerificationModal" class="fixed inset-0 z-50 flex items-center justify-center bg-pastel-charcoal/30 backdrop-blur-sm p-4 hidden overflow-y-auto">
-        <div class="bg-white rounded-3xl shadow-2xl border border-pastel-border w-full max-w-lg p-6 sm:p-8 max-h-[90vh] overflow-y-auto my-auto">
+    <div id="leaderVerificationModal" class="fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-pastel-charcoal/30 backdrop-blur-sm px-3 py-6 sm:p-4 hidden overflow-y-auto">
+        <div class="bg-white rounded-3xl shadow-2xl border border-pastel-border w-full max-w-lg p-5 sm:p-8 max-h-[90vh] overflow-y-auto my-auto">
             <div class="flex justify-between items-center mb-5 pb-3 border-b border-pastel-border">
                 <h3 class="text-sm font-extrabold text-pastel-charcoal flex items-center gap-2">
                     <i class="fa-solid fa-shield-check text-pastel-charcoal"></i> Pengesahan Report Bulanan (Leader)
@@ -380,8 +391,8 @@
     </div>
 
     <!-- MODAL: ADD NEW TEACHER NAME -->
-    <div id="addTeacherModal" class="fixed inset-0 z-50 flex items-center justify-center bg-pastel-charcoal/40 backdrop-blur-sm p-4 hidden overflow-y-auto">
-        <div class="bg-white rounded-3xl shadow-2xl border border-pastel-border w-full max-w-md p-6 sm:p-8 my-auto relative">
+    <div id="addTeacherModal" class="fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-pastel-charcoal/40 backdrop-blur-sm px-3 py-6 sm:p-4 hidden overflow-y-auto">
+        <div class="bg-white rounded-3xl shadow-2xl border border-pastel-border w-full max-w-md p-5 sm:p-8 my-auto relative">
             <div class="flex justify-between items-center mb-5 pb-3 border-b border-pastel-border">
                 <div>
                     <h3 class="text-sm font-extrabold text-pastel-charcoal flex items-center gap-2">
@@ -429,8 +440,8 @@
     </div>
 
     <!-- MODAL: ADD CUSTOM CLASS -->
-    <div id="addClassModal" class="fixed inset-0 z-50 flex items-center justify-center bg-pastel-charcoal/40 backdrop-blur-sm p-4 hidden overflow-y-auto">
-        <div class="bg-white rounded-3xl shadow-2xl border border-pastel-border w-full max-w-md p-6 sm:p-8 my-auto relative">
+    <div id="addClassModal" class="fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-pastel-charcoal/40 backdrop-blur-sm px-3 py-6 sm:p-4 hidden overflow-y-auto">
+        <div class="bg-white rounded-3xl shadow-2xl border border-pastel-border w-full max-w-md p-5 sm:p-8 my-auto relative">
             <div class="flex justify-between items-center mb-5 pb-3 border-b border-pastel-border">
                 <div>
                     <h3 id="addClassModalTitle" class="text-sm font-extrabold text-pastel-charcoal flex items-center gap-2">
@@ -462,9 +473,9 @@
     </div>
 
     <!-- TOAST NOTIFICATION -->
-    <div id="toastNotification" class="fixed bottom-6 right-6 z-50 bg-pastel-charcoal text-white px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3 text-xs font-bold transition-all transform translate-y-20 opacity-0 pointer-events-none border border-stone-700">
-        <i id="toastIcon" class="fa-solid fa-circle-check text-pastel-lavender text-base"></i>
-        <span id="toastMessage">Rekod berjaya disimpan!</span>
+    <div id="toastNotification" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:bottom-6 sm:max-w-md z-50 bg-pastel-charcoal text-white px-4 sm:px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3 text-xs font-bold transition-all transform translate-y-20 opacity-0 pointer-events-none border border-stone-700">
+        <i id="toastIcon" class="fa-solid fa-circle-check text-pastel-lavender text-base shrink-0"></i>
+        <span id="toastMessage" class="leading-snug">Rekod berjaya disimpan!</span>
     </div>
 
     <!-- APPLICATION SCRIPT -->
@@ -1012,112 +1023,69 @@
         function toggleSidebarCollapse() {
             isSidebarCollapsed = !isSidebarCollapsed;
             const sidebar = document.getElementById('mainSidebar');
-            if (isSidebarCollapsed) {
-                sidebar.classList.remove('lg:w-72');
-                sidebar.classList.add('lg:w-20');
-                document.querySelectorAll('.sidebar-label').forEach(el => el.classList.add('hidden'));
+            if (!sidebar) return;
+
+            if (window.innerWidth < 1024) {
+                if (isSidebarCollapsed) {
+                    sidebar.classList.add('hidden');
+                } else {
+                    sidebar.classList.remove('hidden');
+                }
             } else {
-                sidebar.classList.remove('lg:w-20');
-                sidebar.classList.add('lg:w-72');
-                document.querySelectorAll('.sidebar-label').forEach(el => el.classList.remove('hidden'));
+                sidebar.classList.remove('hidden');
+                if (isSidebarCollapsed) {
+                    sidebar.classList.remove('lg:w-72');
+                    sidebar.classList.add('lg:w-20');
+                    document.querySelectorAll('.sidebar-label').forEach(el => el.classList.add('hidden'));
+                } else {
+                    sidebar.classList.remove('lg:w-20');
+                    sidebar.classList.add('lg:w-72');
+                    document.querySelectorAll('.sidebar-label').forEach(el => el.classList.remove('hidden'));
+                }
             }
         }
 
-        // --- GOOGLE SHEETS CLOUD SYNC & LOCAL STORAGE ---
-        function setCloudSyncStatus(state) {
-            const icon = document.getElementById('cloudSyncIcon');
-            const text = document.getElementById('cloudSyncText');
-            const btn = document.getElementById('cloudSyncBadgeBtn');
-            if (!icon || !text || !btn) return;
-
-            if (state === 'syncing') {
-                icon.className = "fa-solid fa-rotate fa-spin text-amber-600";
-                text.textContent = "Menyegerak...";
-                btn.className = "inline-flex items-center gap-1.5 bg-pastel-yellow text-pastel-charcoal px-3 py-1.5 rounded-2xl border border-pastel-border text-[11px] font-extrabold transition-all";
-            } else if (state === 'error') {
-                icon.className = "fa-solid fa-cloud-exclamation text-rose-600";
-                text.textContent = "Offline Mode";
-                btn.className = "inline-flex items-center gap-1.5 bg-pastel-pink text-pastel-charcoal px-3 py-1.5 rounded-2xl border border-pastel-border text-[11px] font-extrabold transition-all";
-            } else {
-                icon.className = "fa-solid fa-cloud-check text-emerald-700";
-                text.textContent = "Sheets Sync";
-                btn.className = "inline-flex items-center gap-1.5 bg-pastel-mint/70 hover:bg-pastel-mint text-pastel-charcoal px-3 py-1.5 rounded-2xl border border-pastel-border text-[11px] font-extrabold transition-all";
-            }
-        }
-
+        // --- DATABASE & GOOGLE SHEETS SYNC ---
         function loadDatabase() {
             const saved = localStorage.getItem(LOCAL_STORAGE_KEY);
             if (saved) {
                 try {
-                    appDatabase = JSON.parse(saved);
-                    if (Array.isArray(appDatabase._customTeachers)) {
-                        customTeachers = appDatabase._customTeachers;
-                        localStorage.setItem(CUSTOM_TEACHERS_KEY, JSON.stringify(customTeachers));
-                    }
-                    if (Array.isArray(appDatabase._customClasses)) {
-                        customClasses = appDatabase._customClasses;
-                        localStorage.setItem(CUSTOM_CLASSES_KEY, JSON.stringify(customClasses));
+                    const parsed = JSON.parse(saved);
+                    if (parsed && typeof parsed === 'object') {
+                        appDatabase = parsed;
                     }
                 } catch (e) {
                     appDatabase = { byTeacher: {}, _migratedToByTeacher: true };
                 }
             }
+            if (Array.isArray(appDatabase._customTeachers)) {
+                customTeachers = appDatabase._customTeachers;
+                localStorage.setItem(CUSTOM_TEACHERS_KEY, JSON.stringify(customTeachers));
+            }
+            if (Array.isArray(appDatabase._customClasses)) {
+                customClasses = appDatabase._customClasses;
+                localStorage.setItem(CUSTOM_CLASSES_KEY, JSON.stringify(customClasses));
+            }
             migrateLegacyDatabaseIfNeeded();
             ensureStructure();
         }
 
-        async function syncFromGoogleSheets(showNotify = false) {
-            setCloudSyncStatus('syncing');
-            try {
-                const response = await fetch(`${GOOGLE_SCRIPT_URL}?t=${Date.now()}`, {
-                    method: 'GET',
-                    redirect: 'follow'
-                });
-                const text = await response.text();
-                let parsed = null;
-                try {
-                    parsed = JSON.parse(text);
-                } catch (parseErr) {
-                    parsed = null;
-                }
-
-                if (parsed && typeof parsed === 'object' && Object.keys(parsed).length > 0) {
-                    appDatabase = parsed;
-                    if (Array.isArray(appDatabase._customTeachers)) {
-                        customTeachers = appDatabase._customTeachers;
-                        localStorage.setItem(CUSTOM_TEACHERS_KEY, JSON.stringify(customTeachers));
-                    }
-                    if (Array.isArray(appDatabase._customClasses)) {
-                        customClasses = appDatabase._customClasses;
-                        localStorage.setItem(CUSTOM_CLASSES_KEY, JSON.stringify(customClasses));
-                    }
-                    migrateLegacyDatabaseIfNeeded();
-                    populateTeacherSelectDropdown();
-                    ensureStructure();
-                    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appDatabase));
-                    if (currentUserRole) {
-                        populateSidebarSelectors();
-                        renderActiveWorkspace();
-                    }
-                }
-                setCloudSyncStatus('synced');
-                if (showNotify) {
-                    showToast("Data terkini berjaya dimuat turun dari Google Sheets!");
-                }
-            } catch (err) {
-                console.warn("Google Sheets GET sync fallback to local cache:", err);
-                setCloudSyncStatus('error');
-                if (showNotify) {
-                    showToast("Menggunakan simpanan tempatan (semak sambungan internet).", "error");
-                }
+        function saveDatabaseToStorage() {
+            if (appDatabase && typeof appDatabase === 'object') {
+                appDatabase._customTeachers = customTeachers;
+                appDatabase._customClasses = customClasses;
             }
+            try {
+                localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appDatabase));
+            } catch (e) {
+                console.warn("LocalStorage full or unavailable:", e);
+            }
+            pushToGoogleSheets();
         }
 
-        async function saveDatabaseToStorage() {
-            appDatabase._customTeachers = customTeachers;
-            appDatabase._customClasses = customClasses;
-            localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appDatabase));
-            setCloudSyncStatus('syncing');
+        async function pushToGoogleSheets() {
+            if (!GOOGLE_SCRIPT_URL) return;
+            updateCloudSyncUI('syncing');
             try {
                 await fetch(GOOGLE_SCRIPT_URL, {
                     method: 'POST',
@@ -1125,28 +1093,102 @@
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                     body: JSON.stringify(appDatabase)
                 });
-                setTimeout(() => setCloudSyncStatus('synced'), 600);
+                updateCloudSyncUI('connected');
             } catch (err) {
-                console.warn("Google Sheets POST sync error:", err);
-                setCloudSyncStatus('error');
+                console.warn("Google Sheets background push warning:", err);
+                updateCloudSyncUI('offline');
+            }
+        }
+
+        async function syncFromGoogleSheets(showNotification = false) {
+            if (!GOOGLE_SCRIPT_URL) return;
+            updateCloudSyncUI('syncing');
+            try {
+                const response = await fetch(GOOGLE_SCRIPT_URL + '?t=' + Date.now(), {
+                    method: 'GET',
+                    redirect: 'follow'
+                });
+                if (response.ok) {
+                    const remoteData = await response.json();
+                    if (remoteData && typeof remoteData === 'object' && Object.keys(remoteData).length > 0) {
+                        appDatabase = remoteData;
+                        if (Array.isArray(appDatabase._customTeachers)) {
+                            customTeachers = appDatabase._customTeachers;
+                            localStorage.setItem(CUSTOM_TEACHERS_KEY, JSON.stringify(customTeachers));
+                        }
+                        if (Array.isArray(appDatabase._customClasses)) {
+                            customClasses = appDatabase._customClasses;
+                            localStorage.setItem(CUSTOM_CLASSES_KEY, JSON.stringify(customClasses));
+                        }
+                        migrateLegacyDatabaseIfNeeded();
+                        ensureStructure();
+                        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appDatabase));
+                        populateTeacherSelectDropdown();
+                        if (currentUserRole) {
+                            const visible = getVisibleClassesForModule(currentReadingType);
+                            if (!visible.includes(currentClass)) {
+                                currentClass = visible[0];
+                            }
+                            populateSidebarSelectors();
+                            renderActiveWorkspace();
+                        }
+                    }
+                    updateCloudSyncUI('connected');
+                    if (showNotification) {
+                        showToast("Data terkini berjaya dimuat turun dari Google Sheets!");
+                    }
+                } else {
+                    updateCloudSyncUI('offline');
+                    if (showNotification) {
+                        showToast("Tidak dapat menyambung ke Google Sheets buat masa ini.", "error");
+                    }
+                }
+            } catch (err) {
+                console.warn("Google Sheets fetch warning:", err);
+                updateCloudSyncUI('offline');
+                if (showNotification) {
+                    showToast("Menggunakan data tempatan (Offline / Sambungan terhad).", "error");
+                }
+            }
+        }
+
+        function updateCloudSyncUI(status) {
+            const btn = document.getElementById('cloudSyncBadgeBtn');
+            const icon = document.getElementById('cloudSyncIcon');
+            const text = document.getElementById('cloudSyncText');
+            if (!btn || !icon || !text) return;
+
+            if (status === 'syncing') {
+                btn.className = "inline-flex items-center gap-1.5 bg-pastel-yellow text-pastel-charcoal px-2.5 sm:px-3 py-1.5 rounded-2xl border border-pastel-border text-[11px] font-extrabold transition-all";
+                icon.className = "fa-solid fa-rotate fa-spin text-amber-700";
+                text.textContent = "Menyegerak...";
+            } else if (status === 'connected') {
+                btn.className = "inline-flex items-center gap-1.5 bg-pastel-mint/70 hover:bg-pastel-mint text-pastel-charcoal px-2.5 sm:px-3 py-1.5 rounded-2xl border border-pastel-border text-[11px] font-extrabold transition-all";
+                icon.className = "fa-solid fa-cloud-check text-emerald-700";
+                text.textContent = "Sheets Sync";
+            } else {
+                btn.className = "inline-flex items-center gap-1.5 bg-pastel-bg hover:bg-pastel-border text-pastel-grey px-2.5 sm:px-3 py-1.5 rounded-2xl border border-pastel-border text-[11px] font-extrabold transition-all";
+                icon.className = "fa-solid fa-cloud text-pastel-grey";
+                text.textContent = "Local Sync";
             }
         }
 
         function ensureStructure() {
             const activeTeacher = getActiveDataTeacher();
+            const visibleClasses = getVisibleClassesForModule(currentReadingType, activeTeacher);
+            if (!visibleClasses.includes(currentClass)) {
+                currentClass = visibleClasses[0];
+            }
+
             ALL_READING_TYPES.forEach(rt => {
                 const modClasses = getClassesForModule(rt.id, activeTeacher);
                 modClasses.forEach(cls => {
                     getClassDataNode(rt.id, currentYear, currentMonth, cls, activeTeacher);
                 });
             });
-            const visibleClasses = getVisibleClassesForModule(currentReadingType, activeTeacher);
-            if (!visibleClasses.includes(currentClass)) {
-                currentClass = visibleClasses[0];
-            }
         }
 
-        // --- LOGIN & ROLE SWITCHING ---
+        // --- LOGIN & ROLE AUTHENTICATION ---
         function switchLoginRole(role) {
             const guruTab = document.getElementById('tabGuruBtn');
             const leaderTab = document.getElementById('tabLeaderBtn');
@@ -1191,13 +1233,10 @@
                 return;
             }
 
+            errDiv.classList.add('hidden');
             currentUserRole = 'guru';
             currentTeacherName = name;
             selectedViewTeacher = name;
-            const allowedClasses = getVisibleClassesForModule(currentReadingType, name);
-            if (!allowedClasses.includes(currentClass)) {
-                currentClass = allowedClasses[0];
-            }
             completeLogin();
         }
 
@@ -1212,12 +1251,9 @@
                 return;
             }
 
+            errDiv.classList.add('hidden');
             currentUserRole = 'leader';
             currentTeacherName = 'NUR FARHANNA BINTI ZULKIFLI';
-            const allTeachers = getAllTeacherNamesList();
-            if (!allTeachers.includes(selectedViewTeacher)) {
-                selectedViewTeacher = allTeachers[0] || 'Cikgu Farhanna';
-            }
             completeLogin();
         }
 
@@ -1225,10 +1261,6 @@
             e.preventDefault();
             currentUserRole = 'guest';
             currentTeacherName = 'Pelawat (Guest)';
-            const allTeachers = getAllTeacherNamesList();
-            if (!allTeachers.includes(selectedViewTeacher)) {
-                selectedViewTeacher = allTeachers[0] || 'Cikgu Farhanna';
-            }
             completeLogin();
         }
 
@@ -1237,20 +1269,23 @@
             document.getElementById('mainAppWrapper').classList.remove('hidden');
 
             document.getElementById('activeUserDisplay').textContent = currentTeacherName;
-            document.getElementById('userAvatarInitial').textContent = currentTeacherName.charAt(0);
+            document.getElementById('userAvatarInitial').textContent = currentTeacherName.charAt(0).toUpperCase();
 
             const badge = document.getElementById('activeRoleBadge');
             badge.textContent = currentUserRole.toUpperCase();
             if (currentUserRole === 'leader') {
-                badge.className = "bg-pastel-pink text-pastel-charcoal px-2 py-0.5 rounded-md text-[9px] uppercase font-extrabold";
+                badge.className = "bg-pastel-pink text-pastel-charcoal px-1.5 sm:px-2 py-0.5 rounded-md text-[9px] uppercase font-extrabold";
             } else if (currentUserRole === 'guest') {
-                badge.className = "bg-pastel-mint text-pastel-charcoal px-2 py-0.5 rounded-md text-[9px] uppercase font-extrabold";
+                badge.className = "bg-pastel-mint text-pastel-charcoal px-1.5 sm:px-2 py-0.5 rounded-md text-[9px] uppercase font-extrabold";
             } else {
-                badge.className = "bg-pastel-lavender text-pastel-charcoal px-2 py-0.5 rounded-md text-[9px] uppercase font-extrabold";
+                badge.className = "bg-pastel-lavender text-pastel-charcoal px-1.5 sm:px-2 py-0.5 rounded-md text-[9px] uppercase font-extrabold";
             }
 
-            ensureStructure();
+            const visibleClasses = getVisibleClassesForModule(currentReadingType);
+            currentClass = visibleClasses[0];
+
             setupRoleWorkspace();
+            syncFromGoogleSheets(false);
         }
 
         function logoutApp() {
@@ -1264,156 +1299,178 @@
             document.getElementById('leaderLoginError').classList.add('hidden');
         }
 
-        function populateSidebarSelectors() {
-            const teacherSel = document.getElementById('sidebarTeacherSelector');
-            if (teacherSel) {
-                const allTeachers = getAllTeacherNamesList();
-                if (!allTeachers.includes(selectedViewTeacher)) {
-                    selectedViewTeacher = allTeachers[0] || 'Cikgu Farhanna';
-                }
-                teacherSel.innerHTML = allTeachers.map(tName =>
-                    `<option value="${escapeHtml(tName)}" ${tName === selectedViewTeacher ? 'selected' : ''}>${escapeHtml(tName)}</option>`
-                ).join('');
-            }
-
-            const classGroupWrapper = document.getElementById('sidebarClassGroupWrapper');
-            const showGroup = hasClassGrouping(currentReadingType);
-
-            if (classGroupWrapper) {
-                if (showGroup) {
-                    classGroupWrapper.classList.remove('hidden');
-                } else {
-                    classGroupWrapper.classList.add('hidden');
-                }
-            }
-
-            const classSel = document.getElementById('classSelector');
-            if (classSel) {
-                const modClasses = getVisibleClassesForModule(currentReadingType);
-                if (!modClasses.includes(currentClass)) {
-                    currentClass = modClasses[0];
-                }
-                classSel.innerHTML = modClasses.map(cls => {
-                    const displayLabel = formatGroupValue(currentReadingType, cls);
-                    return `<option value="${escapeHtml(cls)}" ${cls === currentClass ? 'selected' : ''}>${escapeHtml(displayLabel)}</option>`;
-                }).join('');
-            }
-
-            const monthSel = document.getElementById('monthSelector');
-            if (monthSel) {
-                monthSel.innerHTML = MONTHS.map((m, idx) =>
-                    `<option value="${idx}" ${idx === currentMonth ? 'selected' : ''}>${m}</option>`
-                ).join('');
-            }
-
-            const yearSel = document.getElementById('yearSelector');
-            if (yearSel) {
-                yearSel.innerHTML = AVAILABLE_YEARS.map(y =>
-                    `<option value="${y}" ${y === currentYear ? 'selected' : ''}>${y}</option>`
-                ).join('');
-            }
-        }
-
+        // --- SIDEBAR & WORKSPACE SETUP ---
         function setupRoleWorkspace() {
             const sidebarNav = document.getElementById('sidebarNavContainer');
-            const sidebarSelectors = document.getElementById('sidebarSelectorsContainer');
             const sidebarTitle = document.getElementById('sidebarTitleLabel');
 
-            const activeBtnBg = currentUserRole === 'leader'
-                ? 'bg-pastel-pink'
-                : (currentUserRole === 'guest' ? 'bg-pastel-mint' : 'bg-pastel-lavender');
+            if (currentUserRole === 'guru') {
+                sidebarTitle.textContent = "Mod Guru (Rekod Kelas)";
+                sidebarNav.innerHTML = `
+                    <div>
+                        <div class="text-[10px] font-extrabold text-pastel-grey uppercase tracking-wider px-3 py-1 mb-1 sidebar-label">Modul Bacaan</div>
+                        <button onclick="switchReadingType('roketkidz')" id="nav-roketkidz" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl font-bold text-xs transition-all bg-pastel-lavender text-pastel-charcoal shadow-xs">
+                            <span class="flex items-center gap-3"><i class="fa-solid fa-book-open-reader w-4 text-center"></i> <span class="sidebar-label">Buku Membaca</span></span>
+                            <span class="bg-white text-pastel-charcoal text-[9px] font-extrabold px-2 py-0.5 rounded-lg sidebar-label shadow-2xs">Aktif</span>
+                        </button>
+                        <button onclick="switchReadingType('tuisyen')" id="nav-tuisyen" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl font-bold text-xs transition-all text-pastel-charcoal hover:bg-pastel-bg mt-1">
+                            <span class="flex items-center gap-3"><i class="fa-solid fa-bolt w-4 text-center text-pastel-grey"></i> <span class="sidebar-label">Tuisyen Pantas Baca</span></span>
+                        </button>
+                        <button onclick="switchReadingType('mengaji')" id="nav-mengaji" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl font-bold text-xs transition-all text-pastel-charcoal hover:bg-pastel-bg mt-1">
+                            <span class="flex items-center gap-3"><i class="fa-solid fa-book-quran w-4 text-center text-pastel-grey"></i> <span class="sidebar-label">Rekod Mengaji</span></span>
+                        </button>
+                    </div>
 
-            sidebarTitle.textContent = currentUserRole === 'guru'
-                ? "Mod Guru (Rekod Kelas)"
-                : (currentUserRole === 'leader' ? "Mod Leader (Semakan Rekod)" : "Mod Guest (Semakan Awam)");
-
-            let navHtml = `
-                <div>
-                    <div class="text-[10px] font-extrabold text-pastel-grey uppercase tracking-wider px-3 py-1 mb-1 sidebar-label">Modul Bacaan</div>
-                    ${ALL_READING_TYPES.map((rt, i) => {
-                        const isActive = rt.id === currentReadingType;
-                        return `
-                            <button onclick="switchReadingType('${rt.id}')" id="nav-${rt.id}" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl font-bold text-xs transition-all ${isActive ? `${activeBtnBg} text-pastel-charcoal shadow-xs` : 'text-pastel-charcoal hover:bg-pastel-bg'} ${i > 0 ? 'mt-1' : ''}">
-                                <span class="flex items-center gap-3"><i class="fa-solid ${rt.icon} w-4 text-center ${isActive ? '' : 'text-pastel-grey'}"></i> <span class="sidebar-label">${rt.name}</span></span>
-                                ${isActive ? `<span class="bg-white text-pastel-charcoal text-[9px] font-extrabold px-2 py-0.5 rounded-lg sidebar-label shadow-2xs">Aktif</span>` : ''}
-                            </button>
-                        `;
-                    }).join('')}
-                </div>
-                <div class="pt-4 mt-4 border-t border-pastel-border">
-                    <div class="text-[10px] font-extrabold text-pastel-grey uppercase tracking-wider px-3 py-1 mb-1 sidebar-label">Laporan & Pengesahan</div>
-                    <button onclick="openFinalReportModal()" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl font-bold text-xs text-pastel-charcoal hover:bg-pastel-bg transition-all">
-                        <i class="fa-solid fa-chart-pie w-4 text-center text-pastel-grey"></i> <span class="sidebar-label">Laporan Akhir Kelas</span>
-                    </button>
-                    ${currentUserRole !== 'guest' ? `
+                    <div class="pt-4 mt-4 border-t border-pastel-border">
+                        <div class="text-[10px] font-extrabold text-pastel-grey uppercase tracking-wider px-3 py-1 mb-1 sidebar-label">Laporan & Pengesahan</div>
+                        <button onclick="openFinalReportModal()" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl font-bold text-xs text-pastel-charcoal hover:bg-pastel-bg transition-all">
+                            <i class="fa-solid fa-chart-pie w-4 text-center text-pastel-grey"></i> <span class="sidebar-label">Laporan Akhir Kelas</span>
+                        </button>
                         <button onclick="openLeaderVerificationModal()" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl font-bold text-xs text-pastel-charcoal hover:bg-pastel-bg transition-all mt-1">
-                            <span class="flex items-center gap-3"><i class="fa-solid fa-shield-check w-4 text-center text-pastel-grey"></i> <span class="sidebar-label">${currentUserRole === 'leader' ? 'Pengesahan & Tanda Tangan' : 'Pengesahan Report'}</span></span>
+                            <span class="flex items-center gap-3"><i class="fa-solid fa-shield-check w-4 text-center text-pastel-grey"></i> <span class="sidebar-label">Pengesahan Report</span></span>
                             <span id="sidebarLockStatus" class="bg-pastel-yellow text-pastel-charcoal text-[9px] px-2 py-0.5 rounded-lg font-bold sidebar-label">Status</span>
                         </button>
-                    ` : ''}
-                </div>
-            `;
+                    </div>
+                `;
+            } else if (currentUserRole === 'leader') {
+                sidebarTitle.textContent = "Mod Leader (Semakan Rekod)";
+                sidebarNav.innerHTML = `
+                    <div>
+                        <div class="text-[10px] font-extrabold text-pastel-grey uppercase tracking-wider px-3 py-1 mb-1 sidebar-label">Modul Semakan</div>
+                        <button onclick="switchReadingType('roketkidz')" id="nav-roketkidz" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl font-bold text-xs transition-all bg-pastel-pink text-pastel-charcoal shadow-xs">
+                            <span class="flex items-center gap-3"><i class="fa-solid fa-book-open-reader w-4 text-center"></i> <span class="sidebar-label">Buku Membaca</span></span>
+                            <span class="bg-white text-pastel-charcoal text-[9px] font-extrabold px-2 py-0.5 rounded-lg sidebar-label shadow-2xs">Aktif</span>
+                        </button>
+                        <button onclick="switchReadingType('tuisyen')" id="nav-tuisyen" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl font-bold text-xs transition-all text-pastel-charcoal hover:bg-pastel-bg mt-1">
+                            <span class="flex items-center gap-3"><i class="fa-solid fa-bolt w-4 text-center text-pastel-grey"></i> <span class="sidebar-label">Tuisyen Pantas Baca</span></span>
+                        </button>
+                        <button onclick="switchReadingType('mengaji')" id="nav-mengaji" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl font-bold text-xs transition-all text-pastel-charcoal hover:bg-pastel-bg mt-1">
+                            <span class="flex items-center gap-3"><i class="fa-solid fa-book-quran w-4 text-center text-pastel-grey"></i> <span class="sidebar-label">Rekod Mengaji</span></span>
+                        </button>
+                    </div>
 
-            sidebarNav.innerHTML = navHtml;
+                    <div class="pt-4 mt-4 border-t border-pastel-border">
+                        <div class="text-[10px] font-extrabold text-pastel-grey uppercase tracking-wider px-3 py-1 mb-1 sidebar-label">Tindakan Leader</div>
+                        <button onclick="openFinalReportModal()" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl font-bold text-xs text-pastel-charcoal hover:bg-pastel-bg transition-all">
+                            <i class="fa-solid fa-chart-pie w-4 text-center text-pastel-grey"></i> <span class="sidebar-label">Laporan Akhir Kelas</span>
+                        </button>
+                        <button onclick="openLeaderVerificationModal()" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl font-bold text-xs text-pastel-charcoal hover:bg-pastel-bg transition-all mt-1">
+                            <span class="flex items-center gap-3"><i class="fa-solid fa-shield-check w-4 text-center text-pastel-grey"></i> <span class="sidebar-label">Pengesahan & Tanda Tangan</span></span>
+                            <span id="sidebarLockStatus" class="bg-pastel-yellow text-pastel-charcoal text-[9px] px-2 py-0.5 rounded-lg font-bold sidebar-label">Status</span>
+                        </button>
+                    </div>
+                `;
+            } else {
+                sidebarTitle.textContent = "Mod Guest (Semakan Awam)";
+                sidebarNav.innerHTML = `
+                    <div>
+                        <div class="text-[10px] font-extrabold text-pastel-grey uppercase tracking-wider px-3 py-1 mb-1 sidebar-label">Modul Semakan</div>
+                        <button onclick="switchReadingType('roketkidz')" id="nav-roketkidz" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl font-bold text-xs transition-all bg-pastel-mint text-pastel-charcoal shadow-xs">
+                            <span class="flex items-center gap-3"><i class="fa-solid fa-book-open-reader w-4 text-center"></i> <span class="sidebar-label">Buku Membaca</span></span>
+                            <span class="bg-white text-pastel-charcoal text-[9px] font-extrabold px-2 py-0.5 rounded-lg sidebar-label shadow-2xs">Aktif</span>
+                        </button>
+                        <button onclick="switchReadingType('tuisyen')" id="nav-tuisyen" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl font-bold text-xs transition-all text-pastel-charcoal hover:bg-pastel-bg mt-1">
+                            <span class="flex items-center gap-3"><i class="fa-solid fa-bolt w-4 text-center text-pastel-grey"></i> <span class="sidebar-label">Tuisyen Pantas Baca</span></span>
+                        </button>
+                        <button onclick="switchReadingType('mengaji')" id="nav-mengaji" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl font-bold text-xs transition-all text-pastel-charcoal hover:bg-pastel-bg mt-1">
+                            <span class="flex items-center gap-3"><i class="fa-solid fa-book-quran w-4 text-center text-pastel-grey"></i> <span class="sidebar-label">Rekod Mengaji</span></span>
+                        </button>
+                    </div>
+
+                    <div class="pt-4 mt-4 border-t border-pastel-border">
+                        <div class="text-[10px] font-extrabold text-pastel-grey uppercase tracking-wider px-3 py-1 mb-1 sidebar-label">Laporan</div>
+                        <button onclick="openFinalReportModal()" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl font-bold text-xs text-pastel-charcoal hover:bg-pastel-bg transition-all">
+                            <i class="fa-solid fa-chart-pie w-4 text-center text-pastel-grey"></i> <span class="sidebar-label">Laporan Akhir Kelas</span>
+                        </button>
+                    </div>
+                `;
+            }
+
+            populateSidebarSelectors();
+            renderActiveWorkspace();
+        }
+
+        function populateSidebarSelectors() {
+            const sidebarSelectors = document.getElementById('sidebarSelectorsContainer');
+            if (!sidebarSelectors) return;
+
+            const activeTeacher = getActiveDataTeacher();
+            const showTeacherDropdown = currentUserRole !== 'guru';
+            const allTeachers = getAllTeacherNamesList();
+            const teacherOptionsHtml = allTeachers
+                .map(t => `<option value="${escapeHtml(t)}" ${t === activeTeacher ? 'selected' : ''}>${escapeHtml(t)}</option>`)
+                .join('');
+
+            const showGroup = hasClassGrouping(currentReadingType);
+            const availableClasses = getVisibleClassesForModule(currentReadingType, activeTeacher);
+            if (!availableClasses.includes(currentClass)) {
+                currentClass = availableClasses[0];
+            }
+
+            const classOptionsHtml = availableClasses
+                .map(c => `<option value="${escapeHtml(c)}" ${c === currentClass ? 'selected' : ''}>${escapeHtml(c)}</option>`)
+                .join('');
+
+            const monthOptionsHtml = MONTHS
+                .map((m, idx) => `<option value="${idx}" ${idx === currentMonth ? 'selected' : ''}>${m}</option>`)
+                .join('');
+
+            const yearOptionsHtml = AVAILABLE_YEARS
+                .map(y => `<option value="${y}" ${y === currentYear ? 'selected' : ''}>${y}</option>`)
+                .join('');
 
             sidebarSelectors.innerHTML = `
-                ${currentUserRole !== 'guru' ? `
+                ${showTeacherDropdown ? `
                     <div>
                         <label class="block text-[10px] font-extrabold text-pastel-grey uppercase tracking-wider mb-1 sidebar-label">Rekod Milik Guru</label>
-                        <select id="sidebarTeacherSelector" onchange="changeViewTeacher(this.value)" class="w-full bg-white border border-pastel-border rounded-xl px-3 py-2 text-xs font-extrabold text-pastel-charcoal focus:outline-none focus:ring-2 focus:ring-pastel-lavender">
+                        <select id="viewTeacherSelector" onchange="changeViewTeacher(this.value)" class="w-full bg-white border border-pastel-border rounded-xl px-3 py-2 text-xs font-bold text-pastel-charcoal focus:outline-none focus:ring-2 focus:ring-pastel-lavender">
+                            ${teacherOptionsHtml}
                         </select>
                     </div>
                 ` : ''}
-                <div id="sidebarClassGroupWrapper">
-                    <div class="flex items-center justify-between mb-1">
-                        <label id="sidebarGroupLabel" class="block text-[10px] font-extrabold text-pastel-grey uppercase tracking-wider sidebar-label">Pilih Kelas</label>
-                        ${canManageStudentList() ? `
-                            <button type="button" id="sidebarAddGroupBtn" onclick="openAddClassModal()" class="text-[10px] font-extrabold text-indigo-700 hover:text-indigo-900 bg-pastel-lavender/60 hover:bg-pastel-lavender px-2 py-0.5 rounded-lg transition-all flex items-center gap-1 sidebar-label" title="Tambah Kelas Baharu">
-                                <i class="fa-solid fa-plus"></i> Kelas
-                            </button>
-                        ` : ''}
+                ${showGroup ? `
+                    <div>
+                        <div class="flex items-center justify-between mb-1 sidebar-label">
+                            <label class="block text-[10px] font-extrabold text-pastel-grey uppercase tracking-wider">Pilih Kelas</label>
+                            ${canManageStudentList() ? `
+                                <button type="button" onclick="openAddClassModal()" class="text-[10px] font-extrabold text-indigo-700 hover:text-indigo-900 bg-pastel-lavender/60 hover:bg-pastel-lavender px-2 py-0.5 rounded-lg transition-all">
+                                    + Tambah Kelas
+                                </button>
+                            ` : ''}
+                        </div>
+                        <select id="classSelector" onchange="changeClass(this.value)" class="w-full bg-white border border-pastel-border rounded-xl px-3 py-2 text-xs font-bold text-pastel-charcoal focus:outline-none focus:ring-2 focus:ring-pastel-lavender">
+                            ${classOptionsHtml}
+                        </select>
                     </div>
-                    <select id="classSelector" onchange="changeClass(this.value)" class="w-full bg-white border border-pastel-border rounded-xl px-3 py-2 text-xs font-bold text-pastel-charcoal focus:outline-none focus:ring-2 focus:ring-pastel-lavender">
-                    </select>
-                </div>
+                ` : ''}
                 <div class="grid grid-cols-2 gap-2">
                     <div>
                         <label class="block text-[10px] font-extrabold text-pastel-grey uppercase tracking-wider mb-1 sidebar-label">Bulan</label>
                         <select id="monthSelector" onchange="changeMonth(this.value)" class="w-full bg-white border border-pastel-border rounded-xl px-2 py-2 text-xs font-bold text-pastel-charcoal focus:outline-none focus:ring-2 focus:ring-pastel-lavender">
+                            ${monthOptionsHtml}
                         </select>
                     </div>
                     <div>
                         <label class="block text-[10px] font-extrabold text-pastel-grey uppercase tracking-wider mb-1 sidebar-label">Tahun</label>
                         <select id="yearSelector" onchange="changeYear(this.value)" class="w-full bg-white border border-pastel-border rounded-xl px-2 py-2 text-xs font-bold text-pastel-charcoal focus:outline-none focus:ring-2 focus:ring-pastel-lavender">
+                            ${yearOptionsHtml}
                         </select>
                     </div>
                 </div>
             `;
-
-            populateSidebarSelectors();
-            renderActiveWorkspace();
-        }
-
-        function changeViewTeacher(teacherName) {
-            selectedViewTeacher = teacherName;
-            ensureStructure();
-            populateSidebarSelectors();
-            renderActiveWorkspace();
         }
 
         function renderActiveWorkspace() {
-            if (currentUserRole === 'guru') renderTeacherWorkspace();
-            else renderLeaderDashboard();
+            if (currentUserRole === 'guru') {
+                renderTeacherWorkspace();
+            } else {
+                renderLeaderDashboard();
+            }
         }
 
-        // --- NAVIGATION & FILTERS ---
+        // --- NAVIGATION & SELECTOR HANDLERS ---
         function switchReadingType(typeId) {
             currentReadingType = typeId;
-            const modClasses = getVisibleClassesForModule(typeId);
-            if (!modClasses.includes(currentClass)) {
-                currentClass = modClasses[0];
-            }
-
             ALL_READING_TYPES.forEach(rt => {
                 const btn = document.getElementById(`nav-${rt.id}`);
                 if (btn) {
@@ -1428,8 +1485,23 @@
                 }
             });
 
-            ensureStructure();
+            const availableClasses = getVisibleClassesForModule(typeId);
+            if (!availableClasses.includes(currentClass)) {
+                currentClass = availableClasses[0];
+            }
             populateSidebarSelectors();
+            ensureStructure();
+            renderActiveWorkspace();
+        }
+
+        function changeViewTeacher(tName) {
+            selectedViewTeacher = tName;
+            const availableClasses = getVisibleClassesForModule(currentReadingType, tName);
+            if (!availableClasses.includes(currentClass)) {
+                currentClass = availableClasses[0];
+            }
+            populateSidebarSelectors();
+            ensureStructure();
             renderActiveWorkspace();
         }
 
@@ -1465,45 +1537,7 @@
             return currentUserRole === 'guru' || currentUserRole === 'leader';
         }
 
-        function findPreviousStudentListForCurrentClass() {
-            const activeTeacher = getActiveDataTeacher();
-            for (const y of AVAILABLE_YEARS) {
-                for (let m = 11; m >= 0; m--) {
-                    if (y === currentYear && m === currentMonth) continue;
-                    const candidate = appDatabase.byTeacher?.[activeTeacher]?.[currentReadingType]?.[y]?.[m]?.[currentClass];
-                    if (candidate && Array.isArray(candidate.students) && candidate.students.length > 0) {
-                        return { year: y, month: m, monthName: MONTHS[m], students: candidate.students };
-                    }
-                }
-            }
-            return null;
-        }
-
-        function copyStudentsFromPreviousPeriod() {
-            if (!canManageStudentList()) return;
-            const prev = findPreviousStudentListForCurrentClass();
-            if (!prev) {
-                showToast("Tiada senarai pelajar terdahulu untuk disalin.", "error");
-                return;
-            }
-            ensureStructure();
-            const classObj = getClassDataNode(currentReadingType, currentYear, currentMonth, currentClass);
-            const existingNames = new Set(classObj.students.map(s => s.name.trim().toLowerCase()));
-            let addedCount = 0;
-
-            prev.students.forEach(s => {
-                if (!existingNames.has(s.name.trim().toLowerCase())) {
-                    const newId = 'stud_' + Math.random().toString(36).substring(2, 9);
-                    classObj.students.push({ id: newId, name: s.name });
-                    addedCount++;
-                }
-            });
-
-            saveDatabaseToStorage();
-            renderActiveWorkspace();
-            showToast(`${addedCount} nama pelajar berjaya disalin dari ${prev.monthName} ${prev.year}!`);
-        }
-
+        // --- KPI STATS ---
         function calculateKPIStats() {
             const classData = getClassDataNode(currentReadingType, currentYear, currentMonth, currentClass);
             const totalStudents = classData.students.length;
@@ -1534,49 +1568,75 @@
         function handleStudentSearch(query) {
             studentSearchQuery = query;
             renderActiveWorkspace();
-            const inputEl = document.getElementById('studentSearchInput');
-            if (inputEl) {
-                inputEl.focus();
-                inputEl.setSelectionRange(inputEl.value.length, inputEl.value.length);
-            }
         }
 
+        function findPreviousStudentListForCurrentClass() {
+            const activeTeacher = getActiveDataTeacher();
+            const teacherMod = appDatabase.byTeacher?.[activeTeacher]?.[currentReadingType];
+            if (!teacherMod) return null;
+
+            const sortedYears = Object.keys(teacherMod).map(Number).sort((a, b) => b - a);
+            for (const yr of sortedYears) {
+                const yrObj = teacherMod[yr];
+                if (!yrObj) continue;
+                const sortedMonths = Object.keys(yrObj).map(Number).sort((a, b) => b - a);
+                for (const mo of sortedMonths) {
+                    if (yr === currentYear && mo === currentMonth) continue;
+                    const clsNode = yrObj[mo]?.[currentClass];
+                    if (clsNode && Array.isArray(clsNode.students) && clsNode.students.length > 0) {
+                        return {
+                            year: yr,
+                            monthName: MONTHS[mo],
+                            students: clsNode.students
+                        };
+                    }
+                }
+            }
+            return null;
+        }
+
+        function copyStudentsFromPreviousPeriod() {
+            const prev = findPreviousStudentListForCurrentClass();
+            if (!prev) {
+                showToast("Tiada senarai pelajar terdahulu dijumpai untuk disalin.", "error");
+                return;
+            }
+            ensureStructure();
+            const classObj = getClassDataNode(currentReadingType, currentYear, currentMonth, currentClass);
+            prev.students.forEach(st => {
+                classObj.students.push({
+                    id: 'stud_' + Math.random().toString(36).substring(2, 9),
+                    name: st.name
+                });
+            });
+            saveDatabaseToStorage();
+            renderActiveWorkspace();
+            showToast(`${prev.students.length} nama pelajar berjaya disalin dari ${prev.monthName} ${prev.year}!`);
+        }
+
+        // --- DAILY CELL RENDERER (MEMAPARKAN NAMA BUKU/IQRA + MUKA SURAT) ---
         function renderDailyCellContent(dayRec, isEditable, studentId, dayNum) {
-            let cellBg = isEditable
-                ? "bg-pastel-bg text-pastel-grey border-pastel-border hover:bg-pastel-lavender/30 cursor-pointer"
-                : "bg-pastel-bg text-pastel-grey border-pastel-border";
+            let cellBg = "bg-pastel-bg text-pastel-grey border-pastel-border hover:bg-pastel-lavender/30 " + (isEditable ? "cursor-pointer" : "");
             let cellHtml = `<span>-</span>`;
             let titleTooltip = isEditable ? "Klik untuk kemaskini" : "Belum diisi";
 
             if (dayRec) {
                 if (dayRec.status === 'Hadir') {
-                    cellBg = isEditable
-                        ? "bg-pastel-mint text-pastel-charcoal border-pastel-border font-bold hover:opacity-90 cursor-pointer"
-                        : "bg-pastel-mint text-pastel-charcoal border-pastel-border font-bold";
-                    const rawBook = dayRec.book ? dayRec.book.trim() : 'Hadir';
-                    const shortBook = rawBook.length > 9 ? `${rawBook.substring(0, 8)}..` : rawBook;
-                    const pageVal = dayRec.page ? String(dayRec.page).trim() : '';
-                    const pageTag = pageVal
-                        ? `<span class="text-[9px] leading-tight font-extrabold text-emerald-950 bg-white/70 px-1 rounded truncate max-w-full mt-0.5">Ms ${escapeHtml(pageVal)}</span>`
-                        : '';
-                    cellHtml = `<span class="text-[9.5px] leading-tight font-extrabold truncate max-w-full">${escapeHtml(shortBook)}</span>${pageTag}`;
-                    titleTooltip = `Hadir - Tahap/Buku: ${dayRec.book || '-'}, Muka Surat: ${pageVal || '-'}`;
+                    cellBg = "bg-pastel-mint text-pastel-charcoal border-pastel-border font-bold hover:opacity-90 " + (isEditable ? "cursor-pointer" : "");
+                    const bookLabel = dayRec.book ? escapeHtml(dayRec.book) : 'Hadir';
+                    const pageLabel = dayRec.page ? `<span class="text-[9px] font-extrabold text-emerald-900 leading-tight truncate w-full">Ms ${escapeHtml(dayRec.page)}</span>` : '';
+                    cellHtml = `<span class="text-[9.5px] font-extrabold leading-tight truncate w-full">${bookLabel}</span>${pageLabel}`;
+                    titleTooltip = `Hadir - ${dayRec.book || '-'}, Muka Surat: ${dayRec.page || '-'}`;
                 } else if (dayRec.status === 'Tidak Hadir') {
-                    cellBg = isEditable
-                        ? "bg-pastel-pink text-pastel-charcoal border-pastel-border font-bold hover:opacity-90 cursor-pointer"
-                        : "bg-pastel-pink text-pastel-charcoal border-pastel-border font-bold";
+                    cellBg = "bg-pastel-pink text-pastel-charcoal border-pastel-border font-bold hover:opacity-90 " + (isEditable ? "cursor-pointer" : "");
                     cellHtml = `<span>TH</span>`;
                     titleTooltip = "Tidak Hadir";
                 } else if (dayRec.status === 'Cuti Umum') {
-                    cellBg = isEditable
-                        ? "bg-pastel-lavender text-pastel-charcoal border-pastel-border font-bold hover:opacity-90 cursor-pointer"
-                        : "bg-pastel-lavender text-pastel-charcoal border-pastel-border font-bold";
+                    cellBg = "bg-pastel-lavender text-pastel-charcoal border-pastel-border font-bold hover:opacity-90 " + (isEditable ? "cursor-pointer" : "");
                     cellHtml = `<span>CU</span>`;
                     titleTooltip = "Cuti Umum";
                 } else if (dayRec.status === 'Cuti Peristiwa') {
-                    cellBg = isEditable
-                        ? "bg-pastel-yellow text-pastel-charcoal border-pastel-border font-bold hover:opacity-90 cursor-pointer"
-                        : "bg-pastel-yellow text-pastel-charcoal border-pastel-border font-bold";
+                    cellBg = "bg-pastel-yellow text-pastel-charcoal border-pastel-border font-bold hover:opacity-90 " + (isEditable ? "cursor-pointer" : "");
                     cellHtml = `<span>CP</span>`;
                     titleTooltip = "Cuti Peristiwa";
                 }
@@ -1586,7 +1646,7 @@
                 ? (isCurrentClassLocked() ? `onclick="showLockedNotice()"` : `onclick="openDayModal('${studentId}', ${dayNum})"`)
                 : '';
 
-            return `<td class="p-1 text-center border-r border-pastel-border"><div title="${titleTooltip}" ${clickAttr} class="w-16 h-12 rounded-xl text-[10px] font-extrabold border transition-all ${cellBg} flex flex-col items-center justify-center overflow-hidden px-1 shadow-2xs mx-auto">${cellHtml}</div></td>`;
+            return `<td class="p-1 text-center border-r border-pastel-border min-w-[68px] sm:min-w-[72px]"><div title="${titleTooltip}" ${clickAttr} class="w-[60px] sm:w-16 h-12 rounded-xl text-[10px] font-extrabold border transition-all ${cellBg} flex flex-col items-center justify-center overflow-hidden px-1 shadow-2xs mx-auto shrink-0">${cellHtml}</div></td>`;
         }
 
         // --- RENDER TEACHER WORKSPACE ---
@@ -1595,8 +1655,7 @@
             const currentRt = ALL_READING_TYPES.find(x => x.id === currentReadingType);
             const totalDays = getDaysInMonth(currentYear, currentMonth);
             const mName = MONTHS[currentMonth];
-            const activeTeacher = getActiveDataTeacher();
-            const classData = getClassDataNode(currentReadingType, currentYear, currentMonth, currentClass, activeTeacher);
+            const classData = getClassDataNode(currentReadingType, currentYear, currentMonth, currentClass);
             const isLocked = isCurrentClassLocked();
             const stats = calculateKPIStats();
             const prevList = classData.students.length === 0 ? findPreviousStudentListForCurrentClass() : null;
@@ -1610,25 +1669,24 @@
                     sidebarLockBadge.textContent = "Dikunci";
                     sidebarLockBadge.className = "bg-emerald-100 text-emerald-900 text-[9px] px-2 py-0.5 rounded-lg font-extrabold sidebar-label";
                 } else {
-                    sidebarLockBadge.textContent = "Terbuka";
+                    sidebarLockBadge.textContent = "Belum";
                     sidebarLockBadge.className = "bg-pastel-yellow text-pastel-charcoal text-[9px] px-2 py-0.5 rounded-lg font-extrabold sidebar-label";
                 }
             }
 
             let html = `
                 <!-- Top Header Bar -->
-                <header class="bg-white border-b border-pastel-border px-4 sm:px-8 py-5 sticky top-0 z-20 shadow-pastel flex flex-wrap justify-between items-center gap-4 shrink-0">
-                    <div class="flex items-center space-x-3.5">
-                        <div class="bg-pastel-lavender p-3 rounded-2xl text-pastel-charcoal border border-pastel-border shadow-2xs">
-                            <span class="text-xl"><i class="fa-solid ${currentRt.icon}"></i></span>
+                <header class="bg-white border-b border-pastel-border px-4 sm:px-8 py-4 sm:py-5 sticky top-0 z-20 shadow-pastel flex flex-wrap justify-between items-center gap-3 sm:gap-4 shrink-0">
+                    <div class="flex items-center space-x-3 sm:space-x-3.5">
+                        <div class="bg-pastel-lavender p-2.5 sm:p-3 rounded-2xl text-pastel-charcoal border border-pastel-border shadow-2xs shrink-0">
+                            <span class="text-lg sm:text-xl"><i class="fa-solid ${currentRt.icon}"></i></span>
                         </div>
                         <div>
                             <div class="flex items-center gap-2 flex-wrap">
-                                <h2 class="text-base font-extrabold text-pastel-charcoal tracking-tight">${currentRt.name}</h2>
-                                ${showGroup ? `<span class="bg-pastel-lavender/60 text-pastel-charcoal px-2.5 py-0.5 rounded-lg text-[10px] font-extrabold uppercase border border-pastel-border">${grpLabel}: ${escapeHtml(grpDisplay)}</span>` : ''}
-                                <span class="bg-pastel-mint/70 text-pastel-charcoal px-2.5 py-0.5 rounded-lg text-[10px] font-extrabold border border-pastel-border"><i class="fa-solid fa-user-check mr-1"></i>${escapeHtml(activeTeacher)}</span>
+                                <h2 class="text-sm sm:text-base font-extrabold text-pastel-charcoal tracking-tight">${currentRt.name}</h2>
+                                ${showGroup ? `<span class="bg-pastel-bg text-pastel-charcoal px-2.5 py-0.5 rounded-lg text-[10px] font-extrabold uppercase border border-pastel-border">${grpLabel}: ${escapeHtml(grpDisplay)}</span>` : ''}
                             </div>
-                            <p class="text-xs text-pastel-grey font-medium mt-0.5">Sesi Bulan <b>${mName} ${currentYear}</b> • Rekod Peribadi Guru</p>
+                            <p class="text-[11px] sm:text-xs text-pastel-grey font-medium mt-0.5">Sesi Bulan <b>${mName} ${currentYear}</b> • Mod Guru</p>
                         </div>
                     </div>
 
@@ -1639,83 +1697,83 @@
                             : `<span class="inline-flex items-center gap-1.5 bg-pastel-yellow text-pastel-charcoal border border-pastel-border px-3 py-2 rounded-2xl text-xs font-bold"><i class="fa-solid fa-lock-open text-amber-600"></i> Terbuka</span>`
                         }
                         ${showGroup ? `
-                            <button onclick="openAddClassModal()" class="inline-flex items-center gap-2 bg-pastel-mint/70 hover:bg-pastel-mint text-pastel-charcoal px-3.5 py-2.5 rounded-2xl font-bold text-xs shadow-2xs transition-all border border-pastel-border">
+                            <button onclick="openAddClassModal()" class="inline-flex items-center gap-1.5 bg-pastel-mint/70 hover:bg-pastel-mint text-pastel-charcoal px-3 sm:px-3.5 py-2 sm:py-2.5 rounded-2xl font-bold text-xs shadow-2xs transition-all border border-pastel-border">
                                 <i class="fa-solid fa-folder-plus"></i> + Tambah ${grpLabel}
                             </button>
                         ` : ''}
-                        <button onclick="openExportReportModal()" class="inline-flex items-center gap-2 bg-pastel-bg hover:bg-pastel-border text-pastel-charcoal px-3.5 py-2.5 rounded-2xl font-bold text-xs shadow-2xs transition-all border border-pastel-border">
+                        <button onclick="openExportReportModal()" class="inline-flex items-center gap-1.5 bg-pastel-bg hover:bg-pastel-border text-pastel-charcoal px-3 sm:px-3.5 py-2 sm:py-2.5 rounded-2xl font-bold text-xs shadow-2xs transition-all border border-pastel-border">
                             <i class="fa-solid fa-file-pdf text-rose-600"></i> Simpan PDF
                         </button>
-                        <button onclick="openLeaderVerificationModal()" class="inline-flex items-center gap-2 bg-pastel-pink hover:opacity-90 text-pastel-charcoal px-3.5 py-2.5 rounded-2xl font-bold text-xs shadow-2xs transition-all">
-                            <i class="fa-solid fa-shield-check"></i> Pengesahan Leader
+                        <button onclick="openLeaderVerificationModal()" class="inline-flex items-center gap-1.5 bg-pastel-pink hover:opacity-90 text-pastel-charcoal px-3 sm:px-3.5 py-2 sm:py-2.5 rounded-2xl font-bold text-xs shadow-2xs transition-all">
+                            <i class="fa-solid fa-shield-check"></i> Pengesahan
                         </button>
-                        <button onclick="openAddStudentModal()" class="inline-flex items-center gap-2 bg-pastel-lavender hover:bg-pastel-lavenderDark text-pastel-charcoal px-4 py-2.5 rounded-2xl font-extrabold text-xs shadow-xs transition-all">
-                            <i class="fa-solid fa-user-plus"></i> Tambah Nama Pelajar
+                        <button onclick="openAddStudentModal()" class="inline-flex items-center gap-1.5 bg-pastel-lavender hover:bg-pastel-lavenderDark text-pastel-charcoal px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-2xl font-extrabold text-xs shadow-xs transition-all">
+                            <i class="fa-solid fa-user-plus"></i> Tambah Pelajar
                         </button>
                     </div>
                 </header>
 
                 <!-- Statistic Cards -->
-                <div class="px-4 sm:px-8 pt-6 grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5 shrink-0">
-                    <div class="bg-pastel-lavender/40 border border-pastel-border p-5 rounded-3xl shadow-pastel flex items-center justify-between">
+                <div class="px-3 sm:px-8 pt-5 sm:pt-6 grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-5 shrink-0">
+                    <div class="bg-pastel-lavender/40 border border-pastel-border p-4 sm:p-5 rounded-3xl shadow-pastel flex items-center justify-between">
                         <div>
-                            <p class="text-[11px] font-extrabold text-pastel-grey uppercase tracking-wider">Jumlah Pelajar (${showGroup ? `${grpLabel}: ${escapeHtml(grpDisplay)}` : currentRt.name})</p>
-                            <p class="text-2xl font-extrabold text-pastel-charcoal mt-1">${stats.totalStudents}</p>
+                            <p class="text-[10px] sm:text-[11px] font-extrabold text-pastel-grey uppercase tracking-wider">Jumlah Pelajar (${showGroup ? `${grpLabel}: ${escapeHtml(grpDisplay)}` : currentRt.name})</p>
+                            <p class="text-xl sm:text-2xl font-extrabold text-pastel-charcoal mt-1">${stats.totalStudents}</p>
                         </div>
-                        <div class="w-12 h-12 rounded-2xl bg-pastel-lavender text-pastel-charcoal flex items-center justify-center text-base font-bold shadow-2xs">
+                        <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-pastel-lavender text-pastel-charcoal flex items-center justify-center text-base font-bold shadow-2xs shrink-0">
                             <i class="fa-solid fa-users"></i>
                         </div>
                     </div>
-                    <div class="bg-pastel-mint/40 border border-pastel-border p-5 rounded-3xl shadow-pastel flex items-center justify-between">
+                    <div class="bg-pastel-mint/40 border border-pastel-border p-4 sm:p-5 rounded-3xl shadow-pastel flex items-center justify-between">
                         <div>
-                            <p class="text-[11px] font-extrabold text-pastel-grey uppercase tracking-wider">Purata Kehadiran</p>
-                            <p class="text-2xl font-extrabold text-pastel-charcoal mt-1">${stats.attendanceRate}%</p>
+                            <p class="text-[10px] sm:text-[11px] font-extrabold text-pastel-grey uppercase tracking-wider">Purata Kehadiran</p>
+                            <p class="text-xl sm:text-2xl font-extrabold text-pastel-charcoal mt-1">${stats.attendanceRate}%</p>
                         </div>
-                        <div class="w-12 h-12 rounded-2xl bg-pastel-mint text-pastel-charcoal flex items-center justify-center text-base font-bold shadow-2xs">
+                        <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-pastel-mint text-pastel-charcoal flex items-center justify-center text-base font-bold shadow-2xs shrink-0">
                             <i class="fa-solid fa-chart-line"></i>
                         </div>
                     </div>
-                    <div class="bg-pastel-yellow/40 border border-pastel-border p-5 rounded-3xl shadow-pastel flex items-center justify-between">
+                    <div class="bg-pastel-yellow/40 border border-pastel-border p-4 sm:p-5 rounded-3xl shadow-pastel flex items-center justify-between">
                         <div>
-                            <p class="text-[11px] font-extrabold text-pastel-grey uppercase tracking-wider">Status Dokumen</p>
+                            <p class="text-[10px] sm:text-[11px] font-extrabold text-pastel-grey uppercase tracking-wider">Status Dokumen</p>
                             <p class="text-xs font-extrabold text-pastel-charcoal mt-1.5">${stats.statusText}</p>
                         </div>
-                        <div class="w-12 h-12 rounded-2xl bg-pastel-yellow text-pastel-charcoal flex items-center justify-center text-base font-bold shadow-2xs">
+                        <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-pastel-yellow text-pastel-charcoal flex items-center justify-center text-base font-bold shadow-2xs shrink-0">
                             <i class="fa-solid fa-file-shield"></i>
                         </div>
                     </div>
                 </div>
 
                 <!-- Status Legend Bar & Search Toolbar -->
-                <section class="bg-white px-5 py-3.5 rounded-3xl border border-pastel-border shadow-pastel flex flex-wrap items-center justify-between gap-4 text-xs font-bold mx-4 sm:mx-8 mt-5 shrink-0">
-                    <div class="flex flex-wrap items-center gap-2.5 text-pastel-charcoal">
+                <section class="bg-white px-4 sm:px-5 py-3.5 rounded-3xl border border-pastel-border shadow-pastel flex flex-wrap items-center justify-between gap-3 sm:gap-4 text-xs font-bold mx-3 sm:mx-8 mt-4 sm:mt-5 shrink-0">
+                    <div class="flex flex-wrap items-center gap-2 text-pastel-charcoal">
                         <span class="uppercase tracking-wider text-[10px] text-pastel-grey font-extrabold">Petunjuk:</span>
-                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-pastel-mint text-pastel-charcoal"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> Hadir</span>
-                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-pastel-pink text-pastel-charcoal"><span class="w-2 h-2 rounded-full bg-rose-500"></span> Tidak Hadir</span>
-                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-pastel-lavender text-pastel-charcoal"><span class="w-2 h-2 rounded-full bg-indigo-500"></span> Cuti Umum</span>
-                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-pastel-yellow text-pastel-charcoal"><span class="w-2 h-2 rounded-full bg-amber-500"></span> Cuti Peristiwa</span>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-pastel-mint text-pastel-charcoal text-[11px]"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> Hadir</span>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-pastel-pink text-pastel-charcoal text-[11px]"><span class="w-2 h-2 rounded-full bg-rose-500"></span> Tidak Hadir</span>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-pastel-lavender text-pastel-charcoal text-[11px]"><span class="w-2 h-2 rounded-full bg-indigo-500"></span> Cuti Umum</span>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-pastel-yellow text-pastel-charcoal text-[11px]"><span class="w-2 h-2 rounded-full bg-amber-500"></span> Cuti Peristiwa</span>
                     </div>
 
-                    <div class="flex items-center gap-3">
-                        <div class="relative">
+                    <div class="flex items-center gap-3 w-full sm:w-auto">
+                        <div class="relative w-full sm:w-auto">
                             <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-pastel-grey"><i class="fa-solid fa-search text-xs"></i></span>
-                            <input type="text" id="studentSearchInput" oninput="handleStudentSearch(this.value)" value="${escapeHtml(studentSearchQuery)}" placeholder="Cari nama pelajar..." class="bg-pastel-bg border border-pastel-border rounded-2xl pl-9 pr-4 py-2 text-xs font-bold text-pastel-charcoal focus:outline-none focus:ring-2 focus:ring-pastel-lavender w-48 sm:w-60">
+                            <input type="text" id="studentSearchInput" oninput="handleStudentSearch(this.value)" value="${escapeHtml(studentSearchQuery)}" placeholder="Cari nama pelajar..." class="bg-pastel-bg border border-pastel-border rounded-2xl pl-9 pr-4 py-2 text-xs font-bold text-pastel-charcoal focus:outline-none focus:ring-2 focus:ring-pastel-lavender w-full sm:w-60">
                         </div>
                     </div>
                 </section>
 
                 <!-- Calendar Display Table Container -->
-                <div class="px-4 sm:px-8 pt-5 flex-grow flex flex-col mb-8">
-                    <div class="bg-white rounded-3xl border border-pastel-border shadow-pastel overflow-hidden flex flex-col flex-grow">
-                        <div class="overflow-x-auto overflow-y-auto flex-grow max-h-[62vh]">
-                            <table class="w-full text-left border-collapse min-w-[1200px]">
+                <div class="px-3 sm:px-8 pt-5 flex-grow flex flex-col mb-8 max-w-full">
+                    <div class="bg-white rounded-3xl border border-pastel-border shadow-pastel overflow-hidden flex flex-col flex-grow max-w-full">
+                        <div class="overflow-x-auto overflow-y-auto flex-grow max-h-[62vh] w-full">
+                            <table class="w-full text-left border-collapse min-w-[1100px] sm:min-w-[1200px]">
                                 <thead>
                                     <tr class="bg-pastel-bg text-pastel-charcoal text-[11px] font-extrabold uppercase tracking-wider sticky top-0 z-20 border-b border-pastel-border">
-                                        <th class="py-4 px-3 bg-pastel-bg w-14 text-center border-r border-pastel-border sticky left-0 z-30">Bil</th>
-                                        <th class="py-4 px-4 bg-pastel-bg min-w-[270px] border-r border-pastel-border sticky left-14 z-30">Nama Pelajar (Rename / Delete)</th>
+                                        <th class="py-3.5 sm:py-4 px-2 sm:px-3 bg-pastel-bg w-10 sm:w-14 text-center border-r border-pastel-border sm:sticky sm:left-0 sm:z-30">Bil</th>
+                                        <th class="py-3.5 sm:py-4 px-2.5 sm:px-4 bg-pastel-bg w-[148px] min-w-[148px] max-w-[148px] sm:w-auto sm:min-w-[270px] sm:max-w-none border-r border-pastel-border sticky left-0 sm:left-14 z-30 shadow-[2px_0_6px_-2px_rgba(0,0,0,0.06)]">Nama Pelajar</th>
             `;
             for (let d = 1; d <= totalDays; d++) {
-                html += `<th class="py-4 px-2 text-center border-r border-pastel-border min-w-[72px]">${d}</th>`;
+                html += `<th class="py-3.5 sm:py-4 px-1.5 sm:px-2 text-center border-r border-pastel-border min-w-[68px] sm:min-w-[72px]">${d}</th>`;
             }
             html += `</tr></thead><tbody class="divide-y divide-pastel-border text-xs font-semibold text-pastel-charcoal bg-white">`;
 
@@ -1749,18 +1807,19 @@
                 `;
             } else {
                 filteredStudents.forEach((student, idx) => {
+                    const safeId = escapeHtml(student.id);
                     html += `<tr class="hover:bg-pastel-bg/60 transition-all group">`;
-                    html += `<td class="py-3 px-3 font-bold text-pastel-grey text-center border-r border-pastel-border bg-white group-hover:bg-pastel-bg sticky left-0 z-10">${idx + 1}</td>`;
+                    html += `<td class="py-2.5 sm:py-3 px-2 sm:px-3 font-bold text-pastel-grey text-center border-r border-pastel-border bg-white group-hover:bg-pastel-bg sm:sticky sm:left-0 sm:z-10">${idx + 1}</td>`;
                     html += `
-                        <td class="py-2.5 px-4 border-r border-pastel-border bg-white group-hover:bg-pastel-bg sticky left-14 z-10">
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="font-extrabold text-pastel-charcoal truncate max-w-[155px]" title="${escapeHtml(student.name)}">${escapeHtml(student.name)}</span>
+                        <td class="py-2 sm:py-2.5 px-2.5 sm:px-4 border-r border-pastel-border bg-white group-hover:bg-pastel-bg sticky left-0 sm:left-14 z-10 w-[148px] min-w-[148px] max-w-[148px] sm:w-auto sm:min-w-[270px] sm:max-w-none shadow-[2px_0_6px_-2px_rgba(0,0,0,0.06)]">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2">
+                                <span class="font-extrabold text-[11px] sm:text-xs text-pastel-charcoal leading-tight line-clamp-2 sm:truncate sm:max-w-[155px]" title="${escapeHtml(student.name)}">${escapeHtml(student.name)}</span>
                                 <div class="flex items-center gap-1 shrink-0">
-                                    <button type="button" onclick="openEditStudentModal('${student.id}')" class="px-2 py-1 rounded-lg bg-pastel-lavender/60 hover:bg-pastel-lavender text-pastel-charcoal text-[10px] font-extrabold transition-all flex items-center gap-1" title="Tukar Nama (Rename)">
-                                        <i class="fa-solid fa-pen"></i> Rename
+                                    <button type="button" onclick="openEditStudentModal('${safeId}')" class="px-2 py-1 rounded-lg bg-pastel-lavender/60 hover:bg-pastel-lavender text-pastel-charcoal text-[10px] font-extrabold transition-all flex items-center gap-1" title="Tukar Nama (Rename)">
+                                        <i class="fa-solid fa-pen"></i> <span class="hidden sm:inline">Rename</span>
                                     </button>
-                                    <button type="button" onclick="deleteStudent('${student.id}')" class="px-2 py-1 rounded-lg bg-pastel-pink/70 hover:bg-rose-500 hover:text-white text-rose-900 text-[10px] font-extrabold transition-all flex items-center gap-1" title="Padam Pelajar">
-                                        <i class="fa-solid fa-trash-can"></i> Delete
+                                    <button type="button" onclick="deleteStudent('${safeId}')" class="px-2 py-1 rounded-lg bg-pastel-pink/70 hover:bg-rose-500 hover:text-white text-rose-900 text-[10px] font-extrabold transition-all flex items-center gap-1" title="Padam Pelajar">
+                                        <i class="fa-solid fa-trash-can"></i> <span class="hidden sm:inline">Delete</span>
                                     </button>
                                 </div>
                             </div>
@@ -1808,18 +1867,18 @@
 
             let html = `
                 <!-- Top Header Bar -->
-                <header class="bg-white border-b border-pastel-border px-4 sm:px-8 py-5 sticky top-0 z-20 shadow-pastel flex flex-wrap justify-between items-center gap-4 shrink-0">
-                    <div class="flex items-center space-x-3.5">
-                        <div class="${isLeader ? 'bg-pastel-pink' : 'bg-pastel-mint'} p-3 rounded-2xl text-pastel-charcoal border border-pastel-border shadow-2xs">
-                            <span class="text-xl"><i class="fa-solid ${currentRt.icon}"></i></span>
+                <header class="bg-white border-b border-pastel-border px-4 sm:px-8 py-4 sm:py-5 sticky top-0 z-20 shadow-pastel flex flex-wrap justify-between items-center gap-3 sm:gap-4 shrink-0">
+                    <div class="flex items-center space-x-3 sm:space-x-3.5">
+                        <div class="${isLeader ? 'bg-pastel-pink' : 'bg-pastel-mint'} p-2.5 sm:p-3 rounded-2xl text-pastel-charcoal border border-pastel-border shadow-2xs shrink-0">
+                            <span class="text-lg sm:text-xl"><i class="fa-solid ${currentRt.icon}"></i></span>
                         </div>
                         <div>
                             <div class="flex items-center gap-2 flex-wrap">
-                                <h2 class="text-base font-extrabold text-pastel-charcoal tracking-tight">${isLeader ? 'Semakan Leader' : 'Paparan Guest'}: ${currentRt.name}</h2>
+                                <h2 class="text-sm sm:text-base font-extrabold text-pastel-charcoal tracking-tight">${isLeader ? 'Semakan Leader' : 'Paparan Guest'}: ${currentRt.name}</h2>
                                 ${showGroup ? `<span class="bg-pastel-bg text-pastel-charcoal px-2.5 py-0.5 rounded-lg text-[10px] font-extrabold uppercase border border-pastel-border">${grpLabel}: ${escapeHtml(grpDisplay)}</span>` : ''}
                                 <span class="bg-pastel-lavender/60 text-pastel-charcoal px-2.5 py-0.5 rounded-lg text-[10px] font-extrabold border border-pastel-border"><i class="fa-solid fa-chalkboard-user mr-1"></i>${escapeHtml(activeTeacher)}</span>
                             </div>
-                            <p class="text-xs text-pastel-grey font-medium mt-0.5">Sesi Bulan <b>${mName} ${currentYear}</b> • ${isLeader ? 'Mod Pengesahan Leader' : 'Mod Bacaan Sahaja'}</p>
+                            <p class="text-[11px] sm:text-xs text-pastel-grey font-medium mt-0.5">Sesi Bulan <b>${mName} ${currentYear}</b> • ${isLeader ? 'Mod Pengesahan Leader' : 'Mod Bacaan Sahaja'}</p>
                         </div>
                     </div>
 
@@ -1835,85 +1894,85 @@
                             </button>
                         ` : ''}
                         ${(isLeader && showGroup) ? `
-                            <button onclick="openAddClassModal()" class="inline-flex items-center gap-2 bg-pastel-mint/70 hover:bg-pastel-mint text-pastel-charcoal px-3.5 py-2.5 rounded-2xl font-bold text-xs shadow-2xs transition-all border border-pastel-border">
+                            <button onclick="openAddClassModal()" class="inline-flex items-center gap-1.5 bg-pastel-mint/70 hover:bg-pastel-mint text-pastel-charcoal px-3 sm:px-3.5 py-2 sm:py-2.5 rounded-2xl font-bold text-xs shadow-2xs transition-all border border-pastel-border">
                                 <i class="fa-solid fa-folder-plus"></i> + Tambah ${grpLabel}
                             </button>
                         ` : ''}
-                        <button onclick="openExportReportModal()" class="inline-flex items-center gap-2 bg-pastel-bg hover:bg-pastel-border text-pastel-charcoal px-3.5 py-2.5 rounded-2xl font-bold text-xs shadow-2xs transition-all border border-pastel-border">
+                        <button onclick="openExportReportModal()" class="inline-flex items-center gap-1.5 bg-pastel-bg hover:bg-pastel-border text-pastel-charcoal px-3 sm:px-3.5 py-2 sm:py-2.5 rounded-2xl font-bold text-xs shadow-2xs transition-all border border-pastel-border">
                             <i class="fa-solid fa-file-pdf text-rose-600"></i> Simpan PDF
                         </button>
                         ${isLeader ? `
-                            <button onclick="openLeaderVerificationModal()" class="inline-flex items-center gap-2 bg-pastel-pink hover:opacity-90 text-pastel-charcoal px-3.5 py-2.5 rounded-2xl font-bold text-xs shadow-2xs transition-all">
-                                <i class="fa-solid fa-shield-check"></i> Pengesahan & Tanda Tangan
+                            <button onclick="openLeaderVerificationModal()" class="inline-flex items-center gap-1.5 bg-pastel-pink hover:opacity-90 text-pastel-charcoal px-3 sm:px-3.5 py-2 sm:py-2.5 rounded-2xl font-bold text-xs shadow-2xs transition-all">
+                                <i class="fa-solid fa-shield-check"></i> Pengesahan
                             </button>
-                            <button onclick="openAddStudentModal()" class="inline-flex items-center gap-2 bg-pastel-lavender hover:bg-pastel-lavenderDark text-pastel-charcoal px-4 py-2.5 rounded-2xl font-extrabold text-xs shadow-xs transition-all">
-                                <i class="fa-solid fa-user-plus"></i> Tambah Nama Pelajar
+                            <button onclick="openAddStudentModal()" class="inline-flex items-center gap-1.5 bg-pastel-lavender hover:bg-pastel-lavenderDark text-pastel-charcoal px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-2xl font-extrabold text-xs shadow-xs transition-all">
+                                <i class="fa-solid fa-user-plus"></i> Tambah Pelajar
                             </button>
                         ` : ''}
                     </div>
                 </header>
 
                 <!-- Statistic Cards -->
-                <div class="px-4 sm:px-8 pt-6 grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5 shrink-0">
-                    <div class="bg-pastel-lavender/40 border border-pastel-border p-5 rounded-3xl shadow-pastel flex items-center justify-between">
+                <div class="px-3 sm:px-8 pt-5 sm:pt-6 grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-5 shrink-0">
+                    <div class="bg-pastel-lavender/40 border border-pastel-border p-4 sm:p-5 rounded-3xl shadow-pastel flex items-center justify-between">
                         <div>
-                            <p class="text-[11px] font-extrabold text-pastel-grey uppercase tracking-wider">Jumlah Pelajar (${showGroup ? `${grpLabel}: ${escapeHtml(grpDisplay)}` : currentRt.name})</p>
-                            <p class="text-2xl font-extrabold text-pastel-charcoal mt-1">${stats.totalStudents}</p>
+                            <p class="text-[10px] sm:text-[11px] font-extrabold text-pastel-grey uppercase tracking-wider">Jumlah Pelajar (${showGroup ? `${grpLabel}: ${escapeHtml(grpDisplay)}` : currentRt.name})</p>
+                            <p class="text-xl sm:text-2xl font-extrabold text-pastel-charcoal mt-1">${stats.totalStudents}</p>
                         </div>
-                        <div class="w-12 h-12 rounded-2xl bg-pastel-lavender text-pastel-charcoal flex items-center justify-center text-base font-bold shadow-2xs">
+                        <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-pastel-lavender text-pastel-charcoal flex items-center justify-center text-base font-bold shadow-2xs shrink-0">
                             <i class="fa-solid fa-users"></i>
                         </div>
                     </div>
-                    <div class="bg-pastel-mint/40 border border-pastel-border p-5 rounded-3xl shadow-pastel flex items-center justify-between">
+                    <div class="bg-pastel-mint/40 border border-pastel-border p-4 sm:p-5 rounded-3xl shadow-pastel flex items-center justify-between">
                         <div>
-                            <p class="text-[11px] font-extrabold text-pastel-grey uppercase tracking-wider">Purata Kehadiran</p>
-                            <p class="text-2xl font-extrabold text-pastel-charcoal mt-1">${stats.attendanceRate}%</p>
+                            <p class="text-[10px] sm:text-[11px] font-extrabold text-pastel-grey uppercase tracking-wider">Purata Kehadiran</p>
+                            <p class="text-xl sm:text-2xl font-extrabold text-pastel-charcoal mt-1">${stats.attendanceRate}%</p>
                         </div>
-                        <div class="w-12 h-12 rounded-2xl bg-pastel-mint text-pastel-charcoal flex items-center justify-center text-base font-bold shadow-2xs">
+                        <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-pastel-mint text-pastel-charcoal flex items-center justify-center text-base font-bold shadow-2xs shrink-0">
                             <i class="fa-solid fa-chart-line"></i>
                         </div>
                     </div>
-                    <div class="bg-pastel-yellow/40 border border-pastel-border p-5 rounded-3xl shadow-pastel flex items-center justify-between">
+                    <div class="bg-pastel-yellow/40 border border-pastel-border p-4 sm:p-5 rounded-3xl shadow-pastel flex items-center justify-between">
                         <div>
-                            <p class="text-[11px] font-extrabold text-pastel-grey uppercase tracking-wider">Status Dokumen</p>
+                            <p class="text-[10px] sm:text-[11px] font-extrabold text-pastel-grey uppercase tracking-wider">Status Dokumen</p>
                             <p class="text-xs font-extrabold text-pastel-charcoal mt-1.5">${stats.statusText}</p>
                         </div>
-                        <div class="w-12 h-12 rounded-2xl bg-pastel-yellow text-pastel-charcoal flex items-center justify-center text-base font-bold shadow-2xs">
+                        <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-pastel-yellow text-pastel-charcoal flex items-center justify-center text-base font-bold shadow-2xs shrink-0">
                             <i class="fa-solid fa-file-shield"></i>
                         </div>
                     </div>
                 </div>
 
                 <!-- Status Legend Bar & Search Toolbar -->
-                <section class="bg-white px-5 py-3.5 rounded-3xl border border-pastel-border shadow-pastel flex flex-wrap items-center justify-between gap-4 text-xs font-bold mx-4 sm:mx-8 mt-5 shrink-0">
-                    <div class="flex flex-wrap items-center gap-2.5 text-pastel-charcoal">
+                <section class="bg-white px-4 sm:px-5 py-3.5 rounded-3xl border border-pastel-border shadow-pastel flex flex-wrap items-center justify-between gap-3 sm:gap-4 text-xs font-bold mx-3 sm:mx-8 mt-4 sm:mt-5 shrink-0">
+                    <div class="flex flex-wrap items-center gap-2 text-pastel-charcoal">
                         <span class="uppercase tracking-wider text-[10px] text-pastel-grey font-extrabold">Petunjuk:</span>
-                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-pastel-mint text-pastel-charcoal"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> Hadir</span>
-                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-pastel-pink text-pastel-charcoal"><span class="w-2 h-2 rounded-full bg-rose-500"></span> Tidak Hadir</span>
-                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-pastel-lavender text-pastel-charcoal"><span class="w-2 h-2 rounded-full bg-indigo-500"></span> Cuti Umum</span>
-                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-pastel-yellow text-pastel-charcoal"><span class="w-2 h-2 rounded-full bg-amber-500"></span> Cuti Peristiwa</span>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-pastel-mint text-pastel-charcoal text-[11px]"><span class="w-2 h-2 rounded-full bg-emerald-500"></span> Hadir</span>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-pastel-pink text-pastel-charcoal text-[11px]"><span class="w-2 h-2 rounded-full bg-rose-500"></span> Tidak Hadir</span>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-pastel-lavender text-pastel-charcoal text-[11px]"><span class="w-2 h-2 rounded-full bg-indigo-500"></span> Cuti Umum</span>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-pastel-yellow text-pastel-charcoal text-[11px]"><span class="w-2 h-2 rounded-full bg-amber-500"></span> Cuti Peristiwa</span>
                     </div>
 
-                    <div class="flex items-center gap-3">
-                        <div class="relative">
+                    <div class="flex items-center gap-3 w-full sm:w-auto">
+                        <div class="relative w-full sm:w-auto">
                             <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-pastel-grey"><i class="fa-solid fa-search text-xs"></i></span>
-                            <input type="text" id="studentSearchInput" oninput="handleStudentSearch(this.value)" value="${escapeHtml(studentSearchQuery)}" placeholder="Cari nama pelajar..." class="bg-pastel-bg border border-pastel-border rounded-2xl pl-9 pr-4 py-2 text-xs font-bold text-pastel-charcoal focus:outline-none focus:ring-2 focus:ring-pastel-lavender w-48 sm:w-60">
+                            <input type="text" id="studentSearchInput" oninput="handleStudentSearch(this.value)" value="${escapeHtml(studentSearchQuery)}" placeholder="Cari nama pelajar..." class="bg-pastel-bg border border-pastel-border rounded-2xl pl-9 pr-4 py-2 text-xs font-bold text-pastel-charcoal focus:outline-none focus:ring-2 focus:ring-pastel-lavender w-full sm:w-60">
                         </div>
                     </div>
                 </section>
 
                 <!-- Calendar Display Table Container -->
-                <div class="px-4 sm:px-8 pt-5 flex-grow flex flex-col mb-8">
-                    <div class="bg-white rounded-3xl border border-pastel-border shadow-pastel overflow-hidden flex flex-col flex-grow">
-                        <div class="overflow-x-auto overflow-y-auto flex-grow max-h-[62vh]">
-                            <table class="w-full text-left border-collapse min-w-[1200px]">
+                <div class="px-3 sm:px-8 pt-5 flex-grow flex flex-col mb-8 max-w-full">
+                    <div class="bg-white rounded-3xl border border-pastel-border shadow-pastel overflow-hidden flex flex-col flex-grow max-w-full">
+                        <div class="overflow-x-auto overflow-y-auto flex-grow max-h-[62vh] w-full">
+                            <table class="w-full text-left border-collapse min-w-[1100px] sm:min-w-[1200px]">
                                 <thead>
                                     <tr class="bg-pastel-bg text-pastel-charcoal text-[11px] font-extrabold uppercase tracking-wider sticky top-0 z-20 border-b border-pastel-border">
-                                        <th class="py-4 px-3 bg-pastel-bg w-14 text-center border-r border-pastel-border sticky left-0 z-30">Bil</th>
-                                        <th class="py-4 px-4 bg-pastel-bg ${isLeader ? 'min-w-[270px]' : 'min-w-[210px]'} border-r border-pastel-border sticky left-14 z-30">Nama Pelajar</th>
+                                        <th class="py-3.5 sm:py-4 px-2 sm:px-3 bg-pastel-bg w-10 sm:w-14 text-center border-r border-pastel-border sm:sticky sm:left-0 sm:z-30">Bil</th>
+                                        <th class="py-3.5 sm:py-4 px-2.5 sm:px-4 bg-pastel-bg w-[148px] min-w-[148px] max-w-[148px] sm:w-auto ${isLeader ? 'sm:min-w-[270px]' : 'sm:min-w-[210px]'} sm:max-w-none border-r border-pastel-border sticky left-0 sm:left-14 z-30 shadow-[2px_0_6px_-2px_rgba(0,0,0,0.06)]">Nama Pelajar</th>
             `;
             for (let d = 1; d <= totalDays; d++) {
-                html += `<th class="py-4 px-2 text-center border-r border-pastel-border min-w-[72px]">${d}</th>`;
+                html += `<th class="py-3.5 sm:py-4 px-1.5 sm:px-2 text-center border-r border-pastel-border min-w-[68px] sm:min-w-[72px]">${d}</th>`;
             }
             html += `</tr></thead><tbody class="divide-y divide-pastel-border text-xs font-semibold text-pastel-charcoal bg-white">`;
 
@@ -1945,19 +2004,20 @@
                 `;
             } else {
                 filteredStudents.forEach((student, idx) => {
+                    const safeId = escapeHtml(student.id);
                     html += `<tr class="hover:bg-pastel-bg/60 transition-all group">`;
-                    html += `<td class="py-3 px-3 font-bold text-pastel-grey text-center border-r border-pastel-border bg-white group-hover:bg-pastel-bg sticky left-0 z-10">${idx + 1}</td>`;
+                    html += `<td class="py-2.5 sm:py-3 px-2 sm:px-3 font-bold text-pastel-grey text-center border-r border-pastel-border bg-white group-hover:bg-pastel-bg sm:sticky sm:left-0 sm:z-10">${idx + 1}</td>`;
                     html += `
-                        <td class="py-2.5 px-4 border-r border-pastel-border bg-white group-hover:bg-pastel-bg sticky left-14 z-10">
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="font-extrabold text-pastel-charcoal truncate max-w-[165px]" title="${escapeHtml(student.name)}">${escapeHtml(student.name)}</span>
+                        <td class="py-2 sm:py-2.5 px-2.5 sm:px-4 border-r border-pastel-border bg-white group-hover:bg-pastel-bg sticky left-0 sm:left-14 z-10 w-[148px] min-w-[148px] max-w-[148px] sm:w-auto ${isLeader ? 'sm:min-w-[270px]' : 'sm:min-w-[210px]'} sm:max-w-none shadow-[2px_0_6px_-2px_rgba(0,0,0,0.06)]">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2">
+                                <span class="font-extrabold text-[11px] sm:text-xs text-pastel-charcoal leading-tight line-clamp-2 sm:truncate sm:max-w-[165px]" title="${escapeHtml(student.name)}">${escapeHtml(student.name)}</span>
                                 ${isLeader ? `
                                     <div class="flex items-center gap-1 shrink-0">
-                                        <button type="button" onclick="openEditStudentModal('${student.id}')" class="px-2 py-1 rounded-lg bg-pastel-lavender/60 hover:bg-pastel-lavender text-pastel-charcoal text-[10px] font-extrabold transition-all flex items-center gap-1" title="Tukar Nama (Rename)">
-                                            <i class="fa-solid fa-pen"></i> Rename
+                                        <button type="button" onclick="openEditStudentModal('${safeId}')" class="px-2 py-1 rounded-lg bg-pastel-lavender/60 hover:bg-pastel-lavender text-pastel-charcoal text-[10px] font-extrabold transition-all flex items-center gap-1" title="Tukar Nama (Rename)">
+                                            <i class="fa-solid fa-pen"></i> <span class="hidden sm:inline">Rename</span>
                                         </button>
-                                        <button type="button" onclick="deleteStudent('${student.id}')" class="px-2 py-1 rounded-lg bg-pastel-pink/70 hover:bg-rose-500 hover:text-white text-rose-900 text-[10px] font-extrabold transition-all flex items-center gap-1" title="Padam Pelajar">
-                                            <i class="fa-solid fa-trash-can"></i> Delete
+                                        <button type="button" onclick="deleteStudent('${safeId}')" class="px-2 py-1 rounded-lg bg-pastel-pink/70 hover:bg-rose-500 hover:text-white text-rose-900 text-[10px] font-extrabold transition-all flex items-center gap-1" title="Padam Pelajar">
+                                            <i class="fa-solid fa-trash-can"></i> <span class="hidden sm:inline">Delete</span>
                                         </button>
                                     </div>
                                 ` : ''}
@@ -2225,10 +2285,10 @@
             const grpDisplay = formatGroupValue(currentReadingType, currentClass);
 
             let html = `
-                <div id="printableReportArea" class="bg-white p-6 rounded-3xl border border-pastel-border space-y-5">
+                <div id="printableReportArea" class="bg-white p-4 sm:p-6 rounded-3xl border border-pastel-border space-y-5">
                     <div class="text-center pb-4 border-b border-pastel-border">
-                        <h2 class="text-lg font-extrabold text-pastel-charcoal tracking-tight">ALFAQEH KIDZ VILLA PUTRA</h2>
-                        <p class="text-xs font-extrabold text-pastel-grey mt-0.5 uppercase tracking-wider">REKOD BULANAN ${rtName.toUpperCase()}</p>
+                        <h2 class="text-base sm:text-lg font-extrabold text-pastel-charcoal tracking-tight">ALFAQEH KIDZ VILLA PUTRA</h2>
+                        <p class="text-[11px] sm:text-xs font-extrabold text-pastel-grey mt-0.5 uppercase tracking-wider">REKOD BULANAN ${rtName.toUpperCase()}</p>
                         <p class="text-xs text-pastel-charcoal mt-1">Guru: <b>${escapeHtml(activeTeacher)}</b>${showGroup ? ` | ${grpLabel}: <b>${escapeHtml(grpDisplay)}</b>` : ''} | Bulan: <b>${MONTHS[currentMonth]} ${currentYear}</b></p>
                     </div>
             `;
@@ -2392,7 +2452,7 @@
             const grpDisplay = formatGroupValue(currentReadingType, currentClass);
 
             let html = `
-                <div class="bg-pastel-bg p-6 rounded-3xl border border-pastel-border flex flex-wrap justify-between items-center gap-4">
+                <div class="bg-pastel-bg p-5 sm:p-6 rounded-3xl border border-pastel-border flex flex-wrap justify-between items-center gap-4">
                     <div>
                         <h4 class="text-sm font-extrabold text-pastel-charcoal"><i class="fa-solid fa-school text-pastel-charcoal mr-2"></i> ${showGroup ? `${grpLabel}: ${escapeHtml(grpDisplay)} • ` : ''}Guru: ${escapeHtml(activeTeacher)}</h4>
                         <p class="text-xs text-pastel-grey mt-0.5 font-bold">Modul: <b>${ALL_READING_TYPES.find(x => x.id === currentReadingType).name}</b> (${MONTHS[currentMonth]} ${currentYear})</p>
@@ -2426,13 +2486,13 @@
 
                     html += `
                         <h5 class="text-xs font-extrabold text-pastel-charcoal uppercase tracking-wider mt-6">Pecahan Pencapaian Buku Terakhir Pelajar</h5>
-                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
                     `;
                     ROKETKIDZ_BOOKS.forEach(b => {
                         html += `
-                            <div class="bg-pastel-lavender/30 p-5 rounded-3xl border border-pastel-border shadow-pastel text-center">
+                            <div class="bg-pastel-lavender/30 p-4 sm:p-5 rounded-3xl border border-pastel-border shadow-pastel text-center">
                                 <div class="text-xs font-bold text-pastel-grey">${b}</div>
-                                <div class="text-2xl font-extrabold text-pastel-charcoal mt-1">${levelCounts[b]} <span class="text-xs font-normal text-pastel-grey">pelajar</span></div>
+                                <div class="text-xl sm:text-2xl font-extrabold text-pastel-charcoal mt-1">${levelCounts[b]} <span class="text-xs font-normal text-pastel-grey">pelajar</span></div>
                             </div>
                         `;
                     });
@@ -2457,13 +2517,13 @@
 
                     html += `
                         <h5 class="text-xs font-extrabold text-pastel-charcoal uppercase tracking-wider mt-6">Pecahan Pencapaian Tahap Mengaji</h5>
-                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
                     `;
                     MENGAJI_BOOKS.forEach(b => {
                         html += `
-                            <div class="bg-pastel-mint/30 p-5 rounded-3xl border border-pastel-border shadow-pastel text-center">
+                            <div class="bg-pastel-mint/30 p-4 sm:p-5 rounded-3xl border border-pastel-border shadow-pastel text-center">
                                 <div class="text-xs font-bold text-pastel-grey">${b}</div>
-                                <div class="text-2xl font-extrabold text-pastel-charcoal mt-1">${levelCounts[b]} <span class="text-xs font-normal text-pastel-grey">pelajar</span></div>
+                                <div class="text-xl sm:text-2xl font-extrabold text-pastel-charcoal mt-1">${levelCounts[b]} <span class="text-xs font-normal text-pastel-grey">pelajar</span></div>
                             </div>
                         `;
                     });
@@ -2472,16 +2532,16 @@
 
                 html += `
                     <h5 class="text-xs font-extrabold text-pastel-charcoal uppercase tracking-wider mt-8">Rumusan Terperinci Kehadiran & Bacaan</h5>
-                    <div class="bg-white rounded-3xl border border-pastel-border overflow-hidden shadow-pastel">
-                        <table class="w-full text-left border-collapse text-xs">
+                    <div class="bg-white rounded-3xl border border-pastel-border overflow-x-auto shadow-pastel">
+                        <table class="w-full text-left border-collapse text-xs min-w-[560px]">
                             <thead>
                                 <tr class="bg-pastel-bg border-b border-pastel-border text-pastel-charcoal font-extrabold">
-                                    <th class="py-3.5 px-5">Nama Pelajar</th>
+                                    <th class="py-3.5 px-4 sm:px-5">Nama Pelajar</th>
                                     <th class="py-3.5 px-3 text-center">Hadir</th>
                                     <th class="py-3.5 px-3 text-center">Tidak Hadir</th>
                                     <th class="py-3.5 px-3 text-center">Cuti Umum</th>
                                     <th class="py-3.5 px-3 text-center">Cuti Peristiwa</th>
-                                    <th class="py-3.5 px-5">Tahap / Buku Terakhir Dicapai</th>
+                                    <th class="py-3.5 px-4 sm:px-5">Tahap / Buku Terakhir Dicapai</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-pastel-border">
@@ -2515,12 +2575,12 @@
 
                     html += `
                         <tr class="hover:bg-pastel-bg/50">
-                            <td class="py-3.5 px-5 font-bold text-pastel-charcoal">${escapeHtml(student.name)}</td>
+                            <td class="py-3.5 px-4 sm:px-5 font-bold text-pastel-charcoal">${escapeHtml(student.name)}</td>
                             <td class="py-3.5 px-3 text-center font-bold text-emerald-600">${hadirCount}</td>
                             <td class="py-3.5 px-3 text-center font-bold text-rose-600">${thCount}</td>
                             <td class="py-3.5 px-3 text-center font-bold text-indigo-600">${cuCount}</td>
                             <td class="py-3.5 px-3 text-center font-bold text-amber-600">${cpCount}</td>
-                            <td class="py-3.5 px-5 font-bold text-pastel-charcoal">${escapeHtml(lastBookDisplay)}</td>
+                            <td class="py-3.5 px-4 sm:px-5 font-bold text-pastel-charcoal">${escapeHtml(lastBookDisplay)}</td>
                         </tr>
                     `;
                 });
@@ -2631,16 +2691,26 @@
             signaturePadCtx.lineWidth = 3;
             signaturePadCtx.lineCap = 'round';
 
+            function getCanvasCoords(clientX, clientY) {
+                const rect = canvas.getBoundingClientRect();
+                const scaleX = canvas.width / (rect.width || canvas.width);
+                const scaleY = canvas.height / (rect.height || canvas.height);
+                return {
+                    x: (clientX - rect.left) * scaleX,
+                    y: (clientY - rect.top) * scaleY
+                };
+            }
+
             canvas.onmousedown = (e) => {
                 isDrawing = true;
-                const rect = canvas.getBoundingClientRect();
+                const pos = getCanvasCoords(e.clientX, e.clientY);
                 signaturePadCtx.beginPath();
-                signaturePadCtx.moveTo(e.clientX - rect.left, e.clientY - rect.top);
+                signaturePadCtx.moveTo(pos.x, pos.y);
             };
             canvas.onmousemove = (e) => {
                 if (!isDrawing) return;
-                const rect = canvas.getBoundingClientRect();
-                signaturePadCtx.lineTo(e.clientX - rect.left, e.clientY - rect.top);
+                const pos = getCanvasCoords(e.clientX, e.clientY);
+                signaturePadCtx.lineTo(pos.x, pos.y);
                 signaturePadCtx.stroke();
             };
             canvas.onmouseup = () => { isDrawing = false; };
@@ -2649,17 +2719,17 @@
             canvas.ontouchstart = (e) => {
                 e.preventDefault();
                 isDrawing = true;
-                const rect = canvas.getBoundingClientRect();
                 const touch = e.touches[0];
+                const pos = getCanvasCoords(touch.clientX, touch.clientY);
                 signaturePadCtx.beginPath();
-                signaturePadCtx.moveTo(touch.clientX - rect.left, touch.clientY - rect.top);
+                signaturePadCtx.moveTo(pos.x, pos.y);
             };
             canvas.ontouchmove = (e) => {
                 e.preventDefault();
                 if (!isDrawing) return;
-                const rect = canvas.getBoundingClientRect();
                 const touch = e.touches[0];
-                signaturePadCtx.lineTo(touch.clientX - rect.left, touch.clientY - rect.top);
+                const pos = getCanvasCoords(touch.clientX, touch.clientY);
+                signaturePadCtx.lineTo(pos.x, pos.y);
                 signaturePadCtx.stroke();
             };
             canvas.ontouchend = (e) => {
@@ -2739,9 +2809,9 @@
 
             msgSpan.textContent = msg;
             if (type === 'error') {
-                icon.className = "fa-solid fa-circle-exclamation text-rose-400 text-base";
+                icon.className = "fa-solid fa-circle-exclamation text-rose-400 text-base shrink-0";
             } else {
-                icon.className = "fa-solid fa-circle-check text-pastel-lavender text-base";
+                icon.className = "fa-solid fa-circle-check text-pastel-lavender text-base shrink-0";
             }
 
             toast.classList.remove('translate-y-20', 'opacity-0', 'pointer-events-none');
