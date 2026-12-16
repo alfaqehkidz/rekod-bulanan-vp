@@ -1302,82 +1302,82 @@
         // --- SIDEBAR & WORKSPACE SETUP ---
         function setupRoleWorkspace() {
             const sidebarNav = document.getElementById('sidebarNavContainer');
-                    <div class="text-center pb-4 border-b border-pastel-border">
-                        <h2 class="text-base sm:text-lg font-extrabold text-pastel-charcoal tracking-tight">ALFAQEH KIDZ VILLA PUTRA</h2>
-                        <p class="text-[11px] sm:text-xs font-extrabold text-pastel-grey mt-0.5 uppercase tracking-wider">REKOD BULANAN ${rtName.toUpperCase()}</p>
-                        <p class="text-xs text-pastel-charcoal mt-1">Guru: <b>${escapeHtml(activeTeacher)}</b>${showGroup ? ` | ${grpLabel}: <b>${escapeHtml(grpDisplay)}</b>` : ''} | Bulan: <b>${MONTHS[currentMonth]} ${currentYear}</b></p>
-                    </div>
+            const sidebarTitle = document.getElementById('sidebarTitleLabel');
+            if (!sidebarNav || !sidebarTitle) return;
+
+            const activeBg = currentUserRole === 'leader'
+                ? 'bg-pastel-pink'
+                : (currentUserRole === 'guest' ? 'bg-pastel-mint' : 'bg-pastel-lavender');
+
+            if (currentUserRole === 'guru') {
+                sidebarTitle.textContent = "Mod Guru (Rekod Kelas)";
+            } else if (currentUserRole === 'leader') {
+                sidebarTitle.textContent = "Mod Leader (Semakan)";
+            } else {
+                sidebarTitle.textContent = "Mod Guest (Bacaan Sahaja)";
+            }
+
+            let navHtml = `
+                <div>
+                    <div class="text-[10px] font-extrabold text-pastel-grey uppercase tracking-wider px-3 py-1 mb-1 sidebar-label">Modul Utama</div>
             `;
 
-            if (classData.students.length === 0) {
-                html += `<div class="text-center py-12 text-pastel-grey font-bold">Tiada data pelajar dalam rekod ini.</div>`;
-            } else {
-                html += `
-                    <div id="pdfTableScrollWrapper" class="overflow-x-auto">
-                        <table class="w-full text-left border-collapse text-[9px] min-w-[1150px]">
-                            <thead>
-                                <tr class="bg-pastel-charcoal text-white font-extrabold uppercase">
-                                    <th class="py-2.5 px-2 border border-stone-700 w-10 text-center">Bil</th>
-                                    <th class="py-2.5 px-2.5 border border-stone-700 min-w-[170px]">Nama Pelajar</th>
-                `;
-                for (let d = 1; d <= totalDays; d++) {
-                    html += `<th class="py-2.5 px-1 border border-stone-700 text-center w-12">${d}</th>`;
+            ALL_READING_TYPES.forEach((rt, index) => {
+                const isActive = rt.id === currentReadingType;
+                if (isActive) {
+                    navHtml += `
+                        <button type="button" onclick="switchReadingType('${rt.id}')" id="nav-${rt.id}" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl font-bold text-xs transition-all ${activeBg} text-pastel-charcoal shadow-xs ${index > 0 ? 'mt-1' : ''}">
+                            <span class="flex items-center gap-3"><i class="fa-solid ${rt.icon} w-4 text-center"></i> <span class="sidebar-label">${rt.name}</span></span>
+                            <span class="bg-white text-pastel-charcoal text-[9px] font-extrabold px-2 py-0.5 rounded-lg sidebar-label shadow-2xs">Aktif</span>
+                        </button>
+                    `;
+                } else {
+                    navHtml += `
+                        <button type="button" onclick="switchReadingType('${rt.id}')" id="nav-${rt.id}" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl font-bold text-xs transition-all text-pastel-charcoal hover:bg-pastel-bg mt-1">
+                            <span class="flex items-center gap-3"><i class="fa-solid ${rt.icon} w-4 text-center text-pastel-grey"></i> <span class="sidebar-label">${rt.name}</span></span>
+                        </button>
+                    `;
                 }
-                html += `</tr></thead><tbody class="divide-y divide-pastel-border bg-white">`;
+            });
 
-                classData.students.forEach((student, idx) => {
-                    html += `<tr>`;
-                    html += `<td class="py-2 px-2 border border-pastel-border text-center font-bold text-pastel-grey">${idx + 1}</td>`;
-                    html += `<td class="py-2 px-2.5 border border-pastel-border font-extrabold text-pastel-charcoal">${escapeHtml(student.name)}</td>`;
+            navHtml += `</div>`;
 
-                    for (let d = 1; d <= totalDays; d++) {
-                        const rec = classData.records[student.id]?.[d];
-                        let cellTxt = "-";
-                        let cellStyle = "text-pastel-grey";
-                        if (rec) {
-                            if (rec.status === 'Hadir') {
-                                const bName = rec.book || 'Hadir';
-                                cellTxt = `<span class="block font-bold text-pastel-charcoal leading-tight">${escapeHtml(bName)}</span>${rec.page ? '<span class="block text-[8px] font-extrabold text-emerald-900 leading-tight">Ms ' + escapeHtml(rec.page) + '</span>' : ''}`;
-                                cellStyle = "bg-pastel-mint text-pastel-charcoal p-0.5";
-                            } else if (rec.status === 'Tidak Hadir') {
-                                cellTxt = "TH";
-                                cellStyle = "bg-pastel-pink text-pastel-charcoal font-bold";
-                            } else if (rec.status === 'Cuti Umum') {
-                                cellTxt = "CU";
-                                cellStyle = "bg-pastel-lavender text-pastel-charcoal font-bold";
-                            } else if (rec.status === 'Cuti Peristiwa') {
-                                cellTxt = "CP";
-                                cellStyle = "bg-pastel-yellow text-pastel-charcoal font-bold";
-                            }
-                        }
-                        html += `<td class="py-2 px-0.5 border border-pastel-border text-center ${cellStyle}">${cellTxt}</td>`;
-                    }
-                    html += `</tr>`;
-                });
-                html += `</tbody></table></div>`;
-            }
-
-            if (isLocked) {
-                html += `
-                    <div class="mt-6 pt-5 border-t border-pastel-border bg-pastel-mint/30 p-5 rounded-2xl border border-pastel-border flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                        <div>
-                            <div class="text-xs font-extrabold text-pastel-charcoal flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-600 text-sm"></i> Disahkan dan Dikunci oleh Pengurus / Leader</div>
-                            <div class="text-xs text-pastel-grey mt-1">Nama Leader: <b>${escapeHtml(classData.lock.leader)}</b></div>
-                            <div class="text-xs text-pastel-grey mt-0.5">Tarikh Pengesahan: <b>${escapeHtml(classData.lock.date)}</b></div>
-                        </div>
-                        ${classData.lock.signature ? `<div class="bg-white p-2.5 rounded-2xl border border-pastel-border"><span class="text-[10px] font-bold text-pastel-grey block mb-1">Tandatangan Digital:</span><img src="${classData.lock.signature}" class="h-16 object-contain"></div>` : ''}
+            if (currentUserRole === 'leader') {
+                navHtml += `
+                    <div class="pt-4 mt-4 border-t border-pastel-border">
+                        <div class="text-[10px] font-extrabold text-pastel-grey uppercase tracking-wider px-3 py-1 mb-1 sidebar-label">Laporan &amp; Pengesahan</div>
+                        <button type="button" onclick="openFinalReportModal()" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl font-bold text-xs text-pastel-charcoal hover:bg-pastel-bg transition-all">
+                            <i class="fa-solid fa-chart-column w-4 text-center text-indigo-600"></i> <span class="sidebar-label">Report Kotak &amp; Graf</span>
+                        </button>
+                        <button type="button" onclick="openLeaderVerificationModal()" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl font-bold text-xs text-pastel-charcoal hover:bg-pastel-bg transition-all mt-1">
+                            <span class="flex items-center gap-3"><i class="fa-solid fa-shield-check w-4 text-center text-pastel-grey"></i> <span class="sidebar-label">Pengesahan &amp; Kunci</span></span>
+                            <span id="sidebarLockStatus" class="bg-pastel-yellow text-pastel-charcoal text-[9px] px-2 py-0.5 rounded-lg font-bold sidebar-label">Status</span>
+                        </button>
                     </div>
                 `;
-            } else {
-                html += `
-                    <div class="mt-6 pt-4 border-t border-pastel-border bg-pastel-yellow/30 p-4 rounded-2xl border border-pastel-border text-pastel-charcoal text-xs font-bold">
-                        <i class="fa-solid fa-triangle-exclamation mr-1.5 text-sm"></i> Rekod bulan ini belum disahkan dan dikunci oleh Leader.
+            } else if (currentUserRole === 'guru') {
+                navHtml += `
+                    <div class="pt-4 mt-4 border-t border-pastel-border">
+                        <div class="text-[10px] font-extrabold text-pastel-grey uppercase tracking-wider px-3 py-1 mb-1 sidebar-label">Status Pengesahan</div>
+                        <button type="button" onclick="openLeaderVerificationModal()" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl font-bold text-xs text-pastel-charcoal hover:bg-pastel-bg transition-all">
+                            <span class="flex items-center gap-3"><i class="fa-solid fa-shield-check w-4 text-center text-pastel-grey"></i> <span class="sidebar-label">Status Pengesahan</span></span>
+                            <span id="sidebarLockStatus" class="bg-pastel-yellow text-pastel-charcoal text-[9px] px-2 py-0.5 rounded-lg font-bold sidebar-label">Status</span>
+                        </button>
                     </div>
                 `;
             }
 
+            sidebarNav.innerHTML = navHtml;
             populateSidebarSelectors();
             renderActiveWorkspace();
+        }
+
+        function renderActiveWorkspace() {
+            if (currentUserRole === 'guru') {
+                renderTeacherWorkspace();
+            } else {
+                renderLeaderDashboard();
+            }
         }
 
         function populateSidebarSelectors() {
@@ -1411,6 +1411,43 @@
 
             sidebarSelectors.innerHTML = `
                 ${showTeacherDropdown ? `
+                    <div>
+                        <label class="block text-[10px] font-extrabold text-pastel-grey uppercase tracking-wider mb-1 sidebar-label">Rekod Milik Guru</label>
+                        <select id="viewTeacherSelector" onchange="changeViewTeacher(this.value)" class="w-full bg-white border border-pastel-border rounded-xl px-3 py-2 text-xs font-bold text-pastel-charcoal focus:outline-none focus:ring-2 focus:ring-pastel-lavender">
+                            ${teacherOptionsHtml}
+                        </select>
+                    </div>
+                ` : ''}
+                ${showGroup ? `
+                    <div>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="block text-[10px] font-extrabold text-pastel-grey uppercase tracking-wider sidebar-label">Pilih Kelas</label>
+                            ${canManageStudentList() ? `
+                                <button type="button" onclick="openAddClassModal()" class="text-[10px] font-extrabold text-indigo-700 hover:text-indigo-900 sidebar-label">+ Tambah</button>
+                            ` : ''}
+                        </div>
+                        <select id="classSelector" onchange="changeClass(this.value)" class="w-full bg-white border border-pastel-border rounded-xl px-3 py-2 text-xs font-bold text-pastel-charcoal focus:outline-none focus:ring-2 focus:ring-pastel-lavender">
+                            ${classOptionsHtml}
+                        </select>
+                    </div>
+                ` : ''}
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-[10px] font-extrabold text-pastel-grey uppercase tracking-wider mb-1 sidebar-label">Bulan</label>
+                        <select id="monthSelector" onchange="changeMonth(this.value)" class="w-full bg-white border border-pastel-border rounded-xl px-2 py-2 text-xs font-bold text-pastel-charcoal focus:outline-none focus:ring-2 focus:ring-pastel-lavender">
+                            ${monthOptionsHtml}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-extrabold text-pastel-grey uppercase tracking-wider mb-1 sidebar-label">Tahun</label>
+                        <select id="yearSelector" onchange="changeYear(this.value)" class="w-full bg-white border border-pastel-border rounded-xl px-2 py-2 text-xs font-bold text-pastel-charcoal focus:outline-none focus:ring-2 focus:ring-pastel-lavender">
+                            ${yearOptionsHtml}
+                        </select>
+                    </div>
+                </div>
+            `;
+        }
+
         function onModalStatusChange(status) {
             const currentBookVal = document.getElementById('modalBookSelect') ? document.getElementById('modalBookSelect').value : '';
             setupModalBookField(status, currentBookVal);
@@ -2132,6 +2169,160 @@
                     showToast(`"${studentName}" berjaya dipadam!`);
                 }
             );
+        }
+
+        // --- DAILY RECORD MODAL ---
+        function openDayModal(studentId, dayNum) {
+            if (isCurrentClassLocked()) {
+                showLockedNotice();
+                return;
+            }
+            ensureStructure();
+            activeEditingCell = { studentId, dayNum };
+            const classObj = getClassDataNode(currentReadingType, currentYear, currentMonth, currentClass);
+            const student = classObj.students.find(s => s.id === studentId);
+            if (!student) return;
+
+            const existingRec = classObj.records[studentId]?.[dayNum] || { status: 'Hadir', book: '', page: '' };
+            document.getElementById('modalStudentNameTitle').textContent = student.name;
+            document.getElementById('modalDayDateSubtitle').textContent = `Hari ke-${dayNum} (${dayNum} ${MONTHS[currentMonth]} ${currentYear})`;
+            document.getElementById('modalStatusSelect').value = existingRec.status || 'Hadir';
+
+            setupModalBookField(existingRec.status || 'Hadir', existingRec.book || '');
+            document.getElementById('modalPageInput').value = existingRec.page || '';
+            document.getElementById('dayModal').classList.remove('hidden');
+        }
+
+        function closeDayModal() {
+            document.getElementById('dayModal').classList.add('hidden');
+            activeEditingCell = null;
+        }
+
+        function handleSaveDayRecord(e) {
+            e.preventDefault();
+            if (!activeEditingCell) return;
+
+            const { studentId, dayNum } = activeEditingCell;
+            const status = document.getElementById('modalStatusSelect').value;
+            ensureStructure();
+            const classObj = getClassDataNode(currentReadingType, currentYear, currentMonth, currentClass);
+            if (!classObj.records[studentId]) classObj.records[studentId] = {};
+
+            if (!status) {
+                delete classObj.records[studentId][dayNum];
+            } else {
+                let book = '';
+                let page = '';
+                if (status === 'Hadir') {
+                    const bookEl = document.getElementById('modalBookSelect');
+                    const pageEl = document.getElementById('modalPageInput');
+                    book = bookEl ? bookEl.value.trim() : '';
+                    page = pageEl ? pageEl.value.trim() : '';
+                }
+                classObj.records[studentId][dayNum] = { status, book, page };
+            }
+
+            saveDatabaseToStorage();
+            closeDayModal();
+            renderActiveWorkspace();
+            showToast("Rekod harian dikemas kini!");
+        }
+
+        function showLockedNotice() {
+            showToast("Rekod bulan ini telah dikunci oleh Leader. Suntingan tidak dibenarkan.", "error");
+        }
+
+        // --- CUSTOM CONFIRM MODAL ---
+        function openCustomConfirm(title, message, onConfirm) {
+            document.getElementById('confirmModalTitle').textContent = title;
+            document.getElementById('confirmModalMessage').textContent = message;
+            pendingConfirmCallback = onConfirm;
+
+            const actionBtn = document.getElementById('confirmModalActionBtn');
+            actionBtn.onclick = () => {
+                const cb = pendingConfirmCallback;
+                closeCustomConfirm();
+                if (typeof cb === 'function') cb();
+            };
+
+            document.getElementById('customConfirmModal').classList.remove('hidden');
+        }
+
+        function closeCustomConfirm() {
+            document.getElementById('customConfirmModal').classList.add('hidden');
+            pendingConfirmCallback = null;
+        }
+
+        // --- EXPORT / SAVE PDF MONTHLY SHEET ---
+        function openExportReportModal() {
+            ensureStructure();
+            const totalDays = getDaysInMonth(currentYear, currentMonth);
+            const activeTeacher = getActiveDataTeacher();
+            const classData = getClassDataNode(currentReadingType, currentYear, currentMonth, currentClass, activeTeacher);
+            const content = document.getElementById('exportReportContent');
+            const isLocked = classData.lock && classData.lock.status === true;
+            const rtName = ALL_READING_TYPES.find(x => x.id === currentReadingType)?.name || 'Rekod';
+            const showGroup = hasClassGrouping(currentReadingType);
+            const grpLabel = getGroupLabel(currentReadingType);
+            const grpDisplay = formatGroupValue(currentReadingType, currentClass);
+
+            let html = `
+                <div id="printableReportArea" class="bg-pastel-bg p-4 sm:p-8 rounded-3xl border border-pastel-border space-y-5">
+                    <div class="text-center pb-4 border-b border-pastel-border">
+                        <h2 class="text-base sm:text-lg font-extrabold text-pastel-charcoal tracking-tight">ALFAQEH KIDZ VILLA PUTRA</h2>
+                        <p class="text-[11px] sm:text-xs font-extrabold text-pastel-grey mt-0.5 uppercase tracking-wider">REKOD BULANAN ${rtName.toUpperCase()}</p>
+                        <p class="text-xs text-pastel-charcoal mt-1">Guru: <b>${escapeHtml(activeTeacher)}</b>${showGroup ? ` | ${grpLabel}: <b>${escapeHtml(grpDisplay)}</b>` : ''} | Bulan: <b>${MONTHS[currentMonth]} ${currentYear}</b></p>
+                    </div>
+            `;
+
+            if (classData.students.length === 0) {
+                html += `<div class="text-center py-12 text-pastel-grey font-bold">Tiada data pelajar dalam rekod ini.</div>`;
+            } else {
+                html += `
+                    <div id="pdfTableScrollWrapper" class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-[9px] min-w-[1150px]">
+                            <thead>
+                                <tr class="bg-pastel-charcoal text-white font-extrabold uppercase">
+                                    <th class="py-2.5 px-2 border border-stone-700 w-10 text-center">Bil</th>
+                                    <th class="py-2.5 px-2.5 border border-stone-700 min-w-[170px]">Nama Pelajar</th>
+                `;
+                for (let d = 1; d <= totalDays; d++) {
+                    html += `<th class="py-2.5 px-1 border border-stone-700 text-center w-12">${d}</th>`;
+                }
+                html += `</tr></thead><tbody class="divide-y divide-pastel-border bg-white">`;
+
+                classData.students.forEach((student, idx) => {
+                    html += `<tr>`;
+                    html += `<td class="py-2 px-2 border border-pastel-border text-center font-bold text-pastel-grey">${idx + 1}</td>`;
+                    html += `<td class="py-2 px-2.5 border border-pastel-border font-extrabold text-pastel-charcoal">${escapeHtml(student.name)}</td>`;
+
+                    for (let d = 1; d <= totalDays; d++) {
+                        const rec = classData.records[student.id]?.[d];
+                        let cellTxt = "-";
+                        let cellStyle = "text-pastel-grey";
+                        if (rec) {
+                            if (rec.status === 'Hadir') {
+                                const bName = rec.book || 'Hadir';
+                                cellTxt = `<span class="block font-bold text-pastel-charcoal leading-tight">${escapeHtml(bName)}</span>${rec.page ? '<span class="block text-[8px] font-extrabold text-emerald-900 leading-tight">Ms ' + escapeHtml(rec.page) + '</span>' : ''}`;
+                                cellStyle = "bg-pastel-mint text-pastel-charcoal p-0.5";
+                            } else if (rec.status === 'Tidak Hadir') {
+                                cellTxt = "TH";
+                                cellStyle = "bg-pastel-pink text-pastel-charcoal font-bold";
+                            } else if (rec.status === 'Cuti Umum') {
+                                cellTxt = "CU";
+                                cellStyle = "bg-pastel-lavender text-pastel-charcoal font-bold";
+                            } else if (rec.status === 'Cuti Peristiwa') {
+                                cellTxt = "CP";
+                                cellStyle = "bg-pastel-yellow text-pastel-charcoal font-bold";
+                            }
+                        }
+                        html += `<td class="py-2 px-0.5 border border-pastel-border text-center ${cellStyle}">${cellTxt}</td>`;
+                    }
+                    html += `</tr>`;
+                });
+                html += `</tbody></table></div>`;
+            }
+
             // Tambahkan Rumusan Hujung Bulan dalam PDF hanya untuk mod Leader sahaja
             if (currentUserRole === 'leader' && classData.students.length > 0) {
                 const pdfBreakdown = analyzeMonthlyBookBreakdown(currentReadingType, currentYear, currentMonth, currentClass, activeTeacher);
@@ -2168,7 +2359,7 @@
 
             if (isLocked) {
                 html += `
-                    <div class="mt-6 pt-5 border-t border-pastel-border bg-pastel-mint/30 p-5 rounded-2xl border border-pastel-border flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                    <div class="mt-6 pt-5 border-t border-pastel-border bg-pastel-mint/30 p-5 rounded-2xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                         <div>
                             <div class="text-xs font-extrabold text-pastel-charcoal flex items-center gap-2"><i class="fa-solid fa-circle-check text-emerald-600 text-sm"></i> Disahkan dan Dikunci oleh Pengurus / Leader</div>
                             <div class="text-xs text-pastel-grey mt-1">Nama Leader: <b>${escapeHtml(classData.lock.leader)}</b></div>
@@ -2179,7 +2370,7 @@
                 `;
             } else {
                 html += `
-                    <div class="mt-6 pt-5 border-t border-pastel-border bg-pastel-yellow/30 p-4 rounded-2xl border border-pastel-border text-pastel-charcoal text-xs font-bold">
+                    <div class="mt-6 pt-5 border-t border-pastel-border bg-pastel-yellow/30 p-4 rounded-2xl text-pastel-charcoal text-xs font-bold">
                         <i class="fa-solid fa-triangle-exclamation mr-1.5 text-sm text-amber-600"></i> Rekod bulan ini belum disahkan dan dikunci oleh Leader.
                     </div>
                 `;
@@ -2210,72 +2401,36 @@
             const safeFileName = `Rekod_${rtName}${grpPart}_${MONTHS[currentMonth]}_${currentYear}.pdf`.replace(/\s+/g, '_');
 
             try {
-                await fetch(GOOGLE_SCRIPT_URL, {
-                    method: 'POST',
-                    mode: 'no-cors',
-                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify(appDatabase)
-                });
-                updateCloudSyncUI('connected');
-            } catch (err) {
-                console.warn("Google Sheets background push warning:", err);
-                updateCloudSyncUI('offline');
-            }
-        }
+                if (typeof html2pdf !== 'undefined') {
+                    const cloneEl = sourceEl.cloneNode(true);
+                    cloneEl.style.width = '1280px';
+                    cloneEl.style.maxWidth = 'none';
+                    cloneEl.style.background = '#FFFFFF';
+                    const scrollWrap = cloneEl.querySelector('#pdfTableScrollWrapper');
+                    if (scrollWrap) {
+                        scrollWrap.style.overflow = 'visible';
+                    }
 
-        async function syncFromGoogleSheets(showNotification = false) {
-            if (!GOOGLE_SCRIPT_URL) return;
-            updateCloudSyncUI('syncing');
-            try {
-                const response = await fetch(GOOGLE_SCRIPT_URL + '?t=' + Date.now(), {
-                    method: 'GET',
-                    redirect: 'follow'
-                });
-                if (response.ok) {
-                    const remoteData = await response.json();
-                    if (remoteData && typeof remoteData === 'object' && Object.keys(remoteData).length > 0) {
-                        // Gabung (merge) rekod tempatan yang belum disegerak supaya tidak hilang jika offline
-                        if (appDatabase && appDatabase.byTeacher && !remoteData.byTeacher) {
-                            // Jika remote data kosong/format lama, kekalkan tempatan
-                        } else {
-                            appDatabase = remoteData;
-                        }
-                        if (Array.isArray(appDatabase._customTeachers)) {
-                            customTeachers = appDatabase._customTeachers;
-                            localStorage.setItem(CUSTOM_TEACHERS_KEY, JSON.stringify(customTeachers));
-                        }
-                        if (Array.isArray(appDatabase._customClasses)) {
-                            customClasses = appDatabase._customClasses;
-                            localStorage.setItem(CUSTOM_CLASSES_KEY, JSON.stringify(customClasses));
-                        }
-                        migrateLegacyDatabaseIfNeeded();
-                        ensureStructure();
-                        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appDatabase));
-                        populateTeacherSelectDropdown();
-                        if (currentUserRole) {
-                            const visible = getVisibleClassesForModule(currentReadingType);
-                            if (!visible.includes(currentClass)) {
-                                currentClass = visible[0];
-                            }
-                            populateSidebarSelectors();
-                            renderActiveWorkspace();
-                        }
-                    }
-                    updateCloudSyncUI('connected');
-                    if (showNotification) {
-                        showToast("Data terkini berjaya dimuat turun dari Google Sheets!");
-                    }
+                    const opt = {
+                        margin: [6, 6, 6, 6],
+                        filename: safeFileName,
+                        image: { type: 'jpeg', quality: 0.96 },
+                        html2canvas: { scale: 2, useCORS: true, windowWidth: 1320 },
+                        jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
+                    };
+
+                    await html2pdf().set(opt).from(cloneEl).save();
+                    showToast(`Fail "${safeFileName}" berjaya disimpan ke peranti!`);
                 } else {
-                    updateCloudSyncUI('offline');
-                    if (showNotification) {
-                        showToast("Tidak dapat menyambung ke Google Sheets buat masa ini.", "error");
-                    }
+                    window.print();
                 }
             } catch (err) {
-                console.warn("Google Sheets fetch warning:", err);
-                updateCloudSyncUI('offline');
-                if (showNotification) {
-                    showToast("Menggunakan data tempatan (Offline / Sambungan terhad).", "error");
+                console.warn("PDF generation fallback to print:", err);
+                window.print();
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = originalHtml;
                 }
             }
         }
