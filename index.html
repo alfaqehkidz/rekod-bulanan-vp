@@ -1160,6 +1160,8 @@
                 appDatabase._customTeachers = customTeachers;
                 appDatabase._customClasses = customClasses;
                 appDatabase._lastUpdated = Date.now();
+                // Bersihkan imej tandatangan Base64 lama supaya saiz data tidak melebihi had 50,000 aksara sel A1 Google Sheets
+                stripHeavySignaturesFromDb(appDatabase);
             }
             lastLocalSaveTime = Date.now();
             try {
@@ -1168,6 +1170,32 @@
                 console.warn("LocalStorage full or unavailable:", e);
             }
             pushToGoogleSheets();
+        }
+
+        function stripHeavySignaturesFromDb(db) {
+            if (!db || !db.byTeacher) return;
+            Object.keys(db.byTeacher).forEach(t => {
+                const tObj = db.byTeacher[t];
+                if (!tObj || typeof tObj !== 'object') return;
+                Object.keys(tObj).forEach(rt => {
+                    const rtObj = tObj[rt];
+                    if (!rtObj || typeof rtObj !== 'object') return;
+                    Object.keys(rtObj).forEach(yr => {
+                        const yrObj = rtObj[yr];
+                        if (!yrObj || typeof yrObj !== 'object') return;
+                        Object.keys(yrObj).forEach(mo => {
+                            const moObj = yrObj[mo];
+                            if (!moObj || typeof moObj !== 'object') return;
+                            Object.keys(moObj).forEach(cls => {
+                                const node = moObj[cls];
+                                if (node && node.lock && node.lock.signature && node.lock.signature.length > 100) {
+                                    node.lock.signature = "";
+                                }
+                            });
+                        });
+                    });
+                });
+            });
         }
 
         async function pushToGoogleSheets() {
@@ -1190,6 +1218,7 @@
                         const remoteData = await checkRes.json();
                         if (remoteData && typeof remoteData === 'object' && Object.keys(remoteData).length > 0) {
                             appDatabase = mergeDatabaseNodes(appDatabase, remoteData);
+                            stripHeavySignaturesFromDb(appDatabase);
                             localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appDatabase));
                         }
                     }
@@ -1198,11 +1227,16 @@
                 }
 
                 // 2. Hantar data yang sudah digabungkan ke Google Sheets
+                stripHeavySignaturesFromDb(appDatabase);
+                const payload = JSON.stringify(appDatabase);
+                if (payload.length > 48000) {
+                    showToast("Amaran: Saiz data hampir melebihi had Google Sheets (" + Math.round(payload.length / 1024) + " KB).", "error");
+                }
                 await fetch(GOOGLE_SCRIPT_URL, {
                     method: 'POST',
                     mode: 'no-cors',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify(appDatabase)
+                    body: payload
                 });
                 updateCloudSyncUI('connected');
             } catch (err) {
