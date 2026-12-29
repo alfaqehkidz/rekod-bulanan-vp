@@ -541,6 +541,7 @@
         let appDatabase = { byTeacher: {}, _migratedToByTeacher: true };
         let customTeachers = [];
         let customClasses = [];
+        let lastLocalSaveTime = 0;
 
         window.addEventListener('DOMContentLoaded', () => {
             loadCustomTeachers();
@@ -1074,7 +1075,9 @@
             if (appDatabase && typeof appDatabase === 'object') {
                 appDatabase._customTeachers = customTeachers;
                 appDatabase._customClasses = customClasses;
+                appDatabase._lastUpdated = Date.now();
             }
+            lastLocalSaveTime = Date.now();
             try {
                 localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appDatabase));
             } catch (e) {
@@ -1111,6 +1114,16 @@
                 if (response.ok) {
                     const remoteData = await response.json();
                     if (remoteData && typeof remoteData === 'object' && Object.keys(remoteData).length > 0) {
+                        const remoteTime = Number(remoteData._lastUpdated || 0);
+                        const localTime = Number(appDatabase?._lastUpdated || lastLocalSaveTime || 0);
+
+                        // Jangan timpa data tempatan jika pengguna baru sahaja menyimpan/mengunci rekod
+                        if (!showNotification && localTime > remoteTime) {
+                            updateCloudSyncUI('connected');
+                            pushToGoogleSheets();
+                            return;
+                        }
+
                         appDatabase = remoteData;
                         if (Array.isArray(appDatabase._customTeachers)) {
                             customTeachers = appDatabase._customTeachers;
@@ -2897,7 +2910,9 @@
                 html += `
                     <div class="space-y-4">
                         <div class="text-xs text-pastel-grey font-bold">Disahkan oleh Leader: <b>${escapeHtml(classData.lock.leader)}</b></div>
-                        ${classData.lock.signature ? `<div><span class="text-xs font-extrabold text-pastel-charcoal block mb-2">Tandatangan Digital:</span><img src="${classData.lock.signature}" class="border border-pastel-border rounded-3xl bg-pastel-bg max-h-28 object-contain w-full p-2"></div>` : ''}
+                        <div class="p-3.5 bg-pastel-mint/40 border border-pastel-border rounded-2xl text-xs font-extrabold text-emerald-800 flex items-center gap-2">
+                            <i class="fa-solid fa-shield-check text-emerald-600"></i> Disahkan melalui Kata Laluan Rasmi Leader
+                        </div>
                         ${currentUserRole === 'leader' ? `
                             <button type="button" onclick="unlockClassRecord()" class="w-full bg-rose-500 hover:bg-rose-600 text-white font-bold py-3 rounded-2xl text-xs transition-all shadow-md">
                                 <i class="fa-solid fa-lock-open mr-2"></i> Buka Semula Kunci (Unlock)
@@ -2916,18 +2931,11 @@
                     html += `
                         <form onsubmit="handleLeaderSignAndLock(event)" class="space-y-4">
                             <div>
-                                <label class="block text-[11px] font-bold text-pastel-grey uppercase tracking-wider mb-1.5">Kata Laluan Leader</label>
-                                <input type="password" id="leaderVerifyPassword" placeholder="Masukkan kata laluan (98765)" required class="w-full bg-pastel-bg border border-pastel-border rounded-2xl px-4 py-3 text-xs font-bold text-pastel-charcoal focus:outline-none focus:ring-2 focus:ring-pastel-lavender">
+                                <label class="block text-[11px] font-bold text-pastel-grey uppercase tracking-wider mb-1.5">Kata Laluan Pengesahan Leader</label>
+                                <input type="password" id="leaderVerifyPassword" placeholder="Masukkan kata laluan pengesahan (139613)" required class="w-full bg-pastel-bg border border-pastel-border rounded-2xl px-4 py-3 text-xs font-bold text-pastel-charcoal focus:outline-none focus:ring-2 focus:ring-pastel-lavender">
                             </div>
-                            <div>
-                                <label class="block text-[11px] font-bold text-pastel-grey uppercase tracking-wider mb-1.5">Tandatangan Digital Leader</label>
-                                <div class="border border-pastel-border rounded-3xl overflow-hidden bg-white touch-none shadow-inner">
-                                    <canvas id="signatureCanvas" width="420" height="150" class="w-full cursor-crosshair"></canvas>
-                                </div>
-                                <div class="flex justify-between items-center mt-2">
-                                    <span class="text-[10px] text-pastel-grey font-bold">Tandatangan di dalam kotak di atas</span>
-                                    <button type="button" onclick="clearSignatureCanvas()" class="text-xs text-rose-600 hover:text-rose-700 font-bold">Padam / Reset</button>
-                                </div>
+                            <div class="bg-pastel-mint/35 border border-pastel-border rounded-2xl p-3.5 text-[11px] font-bold text-pastel-charcoal flex items-center gap-2">
+                                <i class="fa-solid fa-circle-info text-emerald-700"></i> Pengesahan kini dibuat terus melalui kata laluan tanpa tandatangan.
                             </div>
                             <div id="leaderVerifyError" class="text-rose-600 text-xs font-bold hidden"></div>
                             <button type="submit" class="w-full bg-pastel-lavender hover:bg-pastel-lavenderDark text-pastel-charcoal font-extrabold py-3.5 rounded-2xl text-xs transition-all shadow-pastel flex items-center justify-center gap-2">
@@ -2940,10 +2948,6 @@
 
             body.innerHTML = html;
             document.getElementById('leaderVerificationModal').classList.remove('hidden');
-
-            if (!isLocked && currentUserRole === 'leader') {
-                setTimeout(initSignatureCanvas, 100);
-            }
         }
 
         function closeLeaderVerificationModal() {
@@ -3014,18 +3018,16 @@
 
         function handleLeaderSignAndLock(e) {
             e.preventDefault();
-            const pass = document.getElementById('leaderVerifyPassword').value;
+            const pass = document.getElementById('leaderVerifyPassword').value.trim();
             const errDiv = document.getElementById('leaderVerifyError');
 
-            if (pass !== "98765") {
-                errDiv.textContent = "Kata laluan leader salah (Guna 98765).";
+            if (pass !== "139613") {
+                errDiv.textContent = "Kata laluan pengesahan salah.";
                 errDiv.classList.remove('hidden');
                 return;
             }
 
-            const canvas = document.getElementById('signatureCanvas');
-            const signatureDataUrl = canvas ? canvas.toDataURL() : '';
-
+            errDiv.classList.add('hidden');
             ensureStructure();
             const targetRt = verificationTarget ? verificationTarget.rtId : currentReadingType;
             const targetCls = verificationTarget ? verificationTarget.clsName : currentClass;
@@ -3037,13 +3039,13 @@
                 status: true,
                 date: nowStr,
                 leader: 'NUR FARHANNA BINTI ZULKIFLI',
-                signature: signatureDataUrl
+                signature: ''
             };
 
             saveDatabaseToStorage();
             closeLeaderVerificationModal();
             renderActiveWorkspace();
-            showToast("Rekod kelas telah berjaya disahkan, ditandatangani dan dikunci!");
+            showToast("Rekod kelas telah berjaya disahkan dan dikunci!");
         }
 
         function unlockClassRecord() {
