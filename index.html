@@ -543,6 +543,7 @@
         let customClasses = [];
         let lastLocalSaveTime = 0;
         let isPushingToSheets = false;
+        let pendingPushToSheets = false;
 
         // Gabungkan (Smart Merge) dua objek pangkalan data supaya rekod guru lain tidak hilang
         function mergeDatabaseNodes(localDb, remoteDb) {
@@ -1170,8 +1171,13 @@
         }
 
         async function pushToGoogleSheets() {
-            if (!GOOGLE_SCRIPT_URL || isPushingToSheets) return;
+            if (!GOOGLE_SCRIPT_URL) return;
+            if (isPushingToSheets) {
+                pendingPushToSheets = true;
+                return;
+            }
             isPushingToSheets = true;
+            pendingPushToSheets = false;
             updateCloudSyncUI('syncing');
             try {
                 // 1. Tarik dahulu data terkini dari Google Sheets supaya data guru lain (cth: Cikgu Mimi) tidak tertimpa
@@ -1204,6 +1210,9 @@
                 updateCloudSyncUI('offline');
             } finally {
                 isPushingToSheets = false;
+                if (pendingPushToSheets) {
+                    pushToGoogleSheets();
+                }
             }
         }
 
@@ -1211,51 +1220,40 @@
             if (!GOOGLE_SCRIPT_URL) return;
             updateCloudSyncUI('syncing');
             try {
-                const response = await fetch(GOOGLE_SCRIPT_URL + '?t=' + Date.now(), {
+                const res = await fetch(GOOGLE_SCRIPT_URL + '?t=' + Date.now(), {
                     method: 'GET',
                     redirect: 'follow'
                 });
-                if (response.ok) {
-                    const remoteData = await response.json();
-                    if (remoteData && typeof remoteData === 'object' && Object.keys(remoteData).length > 0) {
-                        // Sentiasa gabungkan (Smart Merge) supaya semua rekod merentasi telefon kekal selamat
-                        appDatabase = mergeDatabaseNodes(appDatabase, remoteData);
-                        if (Array.isArray(appDatabase._customTeachers)) {
-                            customTeachers = appDatabase._customTeachers;
-                            localStorage.setItem(CUSTOM_TEACHERS_KEY, JSON.stringify(customTeachers));
-                        }
-                        if (Array.isArray(appDatabase._customClasses)) {
-                            customClasses = appDatabase._customClasses;
-                            localStorage.setItem(CUSTOM_CLASSES_KEY, JSON.stringify(customClasses));
-                        }
-                        migrateLegacyDatabaseIfNeeded();
-                        ensureStructure();
-                        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appDatabase));
-                        populateTeacherSelectDropdown();
-                        if (currentUserRole) {
-                            const visible = getVisibleClassesForModule(currentReadingType);
-                            if (!visible.includes(currentClass)) {
-                                currentClass = visible[0];
-                            }
-                            populateSidebarSelectors();
-                            renderActiveWorkspace();
-                        }
+                if (!res.ok) throw new Error('Gagal menyambung ke Google Sheets');
+                const remoteData = await res.json();
+                if (remoteData && typeof remoteData === 'object' && Object.keys(remoteData).length > 0) {
+                    appDatabase = mergeDatabaseNodes(appDatabase, remoteData);
+                    if (Array.isArray(appDatabase._customTeachers)) {
+                        customTeachers = appDatabase._customTeachers;
+                        localStorage.setItem(CUSTOM_TEACHERS_KEY, JSON.stringify(customTeachers));
                     }
-                    updateCloudSyncUI('connected');
-                    if (showNotification) {
-                        showToast("Semua data terkini dari Google Sheets telah digabungkan!");
+                    if (Array.isArray(appDatabase._customClasses)) {
+                        customClasses = appDatabase._customClasses;
+                        localStorage.setItem(CUSTOM_CLASSES_KEY, JSON.stringify(customClasses));
                     }
-                } else {
-                    updateCloudSyncUI('offline');
-                    if (showNotification) {
-                        showToast("Tidak dapat menyambung ke Google Sheets buat masa ini.", "error");
+                    migrateLegacyDatabaseIfNeeded();
+                    ensureStructure();
+                    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appDatabase));
+                    populateTeacherSelectDropdown();
+                    if (currentUserRole) {
+                        populateSidebarSelectors();
+                        renderActiveWorkspace();
                     }
                 }
+                updateCloudSyncUI('connected');
+                if (showNotification) {
+                    showToast("Data terkini berjaya disegerakkan dari Google Sheets!");
+                }
             } catch (err) {
-                console.warn("Google Sheets fetch warning:", err);
+                console.warn("Google Sheets sync warning:", err);
                 updateCloudSyncUI('offline');
                 if (showNotification) {
-                    showToast("Menggunakan data tempatan (Offline / Sambungan terhad).", "error");
+                    showToast("Gagal menarik data dari Google Sheets. Semak sambungan internet.", "error");
                 }
             }
         }
@@ -3194,6 +3192,17 @@
                 .replace(/"/g, "&quot;")
                 .replace(/'/g, "&#039;");
         }
+
+        // --- PERMULAAN APLIKASI (WAJIB UNTUK MUAT DATA TEMPATAN & GOOGLE SHEETS) ---
+        window.addEventListener('DOMContentLoaded', () => {
+            updateCurrentDateHeader();
+            loadCustomTeachers();
+            loadCustomClasses();
+            loadDatabase();
+            populateTeacherSelectDropdown();
+            // Terus tarik & gabungkan data terkini dari Google Sheets semasa halaman dibuka
+            syncFromGoogleSheets(false);
+        });
     </script>
 </body>
 </html>
