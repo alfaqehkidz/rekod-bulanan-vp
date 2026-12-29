@@ -542,17 +542,100 @@
         let customTeachers = [];
         let customClasses = [];
         let lastLocalSaveTime = 0;
+        let isPushingToSheets = false;
 
-        window.addEventListener('DOMContentLoaded', () => {
-            loadCustomTeachers();
-            loadCustomClasses();
-            loadDatabase();
-            populateTeacherSelectDropdown();
-            updateCurrentDateHeader();
-            syncFromGoogleSheets(false);
-        });
+        // Gabungkan (Smart Merge) dua objek pangkalan data supaya rekod guru lain tidak hilang
+        function mergeDatabaseNodes(localDb, remoteDb) {
+            if (!remoteDb || typeof remoteDb !== 'object') return localDb;
+            if (!localDb || typeof localDb !== 'object') return remoteDb;
 
-        // --- GROUP LABEL HELPERS (HANYA BUKU MEMBACA ADA KELAS; TUISYEN & MENGAJI TIADA UMUR/KELAS) ---
+            const merged = JSON.parse(JSON.stringify(remoteDb));
+            if (!merged.byTeacher || typeof merged.byTeacher !== 'object') {
+                merged.byTeacher = {};
+            }
+
+            if (localDb.byTeacher && typeof localDb.byTeacher === 'object') {
+                Object.keys(localDb.byTeacher).forEach(teacher => {
+                    if (!merged.byTeacher[teacher]) {
+                        merged.byTeacher[teacher] = localDb.byTeacher[teacher];
+                        return;
+                    }
+                    const lTeacher = localDb.byTeacher[teacher];
+                    const rTeacher = merged.byTeacher[teacher];
+                    Object.keys(lTeacher).forEach(rtId => {
+                        if (!rTeacher[rtId]) {
+                            rTeacher[rtId] = lTeacher[rtId];
+                            return;
+                        }
+                        Object.keys(lTeacher[rtId]).forEach(yr => {
+                            if (!rTeacher[rtId][yr]) {
+                                rTeacher[rtId][yr] = lTeacher[rtId][yr];
+                                return;
+                            }
+                            Object.keys(lTeacher[rtId][yr]).forEach(mo => {
+                                if (!rTeacher[rtId][yr][mo]) {
+                                    rTeacher[rtId][yr][mo] = lTeacher[rtId][yr][mo];
+                                    return;
+                                }
+                                Object.keys(lTeacher[rtId][yr][mo]).forEach(cls => {
+                                    const lNode = lTeacher[rtId][yr][mo][cls];
+                                    const rNode = rTeacher[rtId][yr][mo][cls];
+                                    if (!rNode) {
+                                        rTeacher[rtId][yr][mo][cls] = lNode;
+                                        return;
+                                    }
+                                    // Gabungkan senarai pelajar mengikut ID
+                                    const existingIds = new Set((rNode.students || []).map(s => s.id));
+                                    if (!Array.isArray(rNode.students)) rNode.students = [];
+                                    if (Array.isArray(lNode.students)) {
+                                        lNode.students.forEach(st => {
+                                            if (st && st.id && !existingIds.has(st.id)) {
+                                                existingIds.add(st.id);
+                                                rNode.students.push(st);
+                                            }
+                                        });
+                                    }
+                                    // Gabungkan rekod harian
+                                    if (!rNode.records || typeof rNode.records !== 'object') rNode.records = {};
+                                    if (lNode.records && typeof lNode.records === 'object') {
+                                        Object.keys(lNode.records).forEach(stId => {
+                                            if (!rNode.records[stId]) {
+                                                rNode.records[stId] = lNode.records[stId];
+                                            } else {
+                                                Object.assign(rNode.records[stId], lNode.records[stId]);
+                                            }
+                                        });
+                                    }
+                                    // Kekalkan status kunci jika mana-mana pihak telah mengesahkan
+                                    if (lNode.lock && lNode.lock.status && (!rNode.lock || !rNode.lock.status)) {
+                                        rNode.lock = lNode.lock;
+                                    }
+                                });
+                            });
+                        });
+                    });
+                });
+            }
+
+            // Gabungkan senarai guru tambahan
+            const tMap = new Map();
+            [...(remoteDb._customTeachers || []), ...(localDb._customTeachers || [])].forEach(t => {
+                if (t && t.name) tMap.set(t.name.toLowerCase(), t);
+            });
+            merged._customTeachers = Array.from(tMap.values());
+
+            // Gabungkan senarai kelas tambahan
+            const cMap = new Map();
+            [...(remoteDb._customClasses || []), ...(localDb._customClasses || [])].forEach(c => {
+                if (c && c.name) cMap.set(`${c.module}_${c.name}_${c.createdBy || ''}`.toLowerCase(), c);
+            });
+            merged._customClasses = Array.from(cMap.values());
+
+            merged._migratedToByTeacher = true;
+            merged._lastUpdated = Math.max(Number(localDb._lastUpdated || 0), Number(remoteDb._lastUpdated || 0), Date.now());
+            return merged;
+        }
+
         function hasClassGrouping(rtId) {
             return rtId === 'roketkidz';
         }
@@ -1087,9 +1170,28 @@
         }
 
         async function pushToGoogleSheets() {
-            if (!GOOGLE_SCRIPT_URL) return;
+            if (!GOOGLE_SCRIPT_URL || isPushingToSheets) return;
+            isPushingToSheets = true;
             updateCloudSyncUI('syncing');
             try {
+                // 1. Tarik dahulu data terkini dari Google Sheets supaya data guru lain (cth: Cikgu Mimi) tidak tertimpa
+                try {
+                    const checkRes = await fetch(GOOGLE_SCRIPT_URL + '?t=' + Date.now(), {
+                        method: 'GET',
+                        redirect: 'follow'
+                    });
+                    if (checkRes.ok) {
+                        const remoteData = await checkRes.json();
+                        if (remoteData && typeof remoteData === 'object' && Object.keys(remoteData).length > 0) {
+                            appDatabase = mergeDatabaseNodes(appDatabase, remoteData);
+                            localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appDatabase));
+                        }
+                    }
+                } catch (fetchErr) {
+                    console.warn("Pre-push merge skipped (offline):", fetchErr);
+                }
+
+                // 2. Hantar data yang sudah digabungkan ke Google Sheets
                 await fetch(GOOGLE_SCRIPT_URL, {
                     method: 'POST',
                     mode: 'no-cors',
@@ -1100,6 +1202,8 @@
             } catch (err) {
                 console.warn("Google Sheets background push warning:", err);
                 updateCloudSyncUI('offline');
+            } finally {
+                isPushingToSheets = false;
             }
         }
 
@@ -1114,17 +1218,8 @@
                 if (response.ok) {
                     const remoteData = await response.json();
                     if (remoteData && typeof remoteData === 'object' && Object.keys(remoteData).length > 0) {
-                        const remoteTime = Number(remoteData._lastUpdated || 0);
-                        const localTime = Number(appDatabase?._lastUpdated || lastLocalSaveTime || 0);
-
-                        // Jangan timpa data tempatan jika pengguna baru sahaja menyimpan/mengunci rekod
-                        if (!showNotification && localTime > remoteTime) {
-                            updateCloudSyncUI('connected');
-                            pushToGoogleSheets();
-                            return;
-                        }
-
-                        appDatabase = remoteData;
+                        // Sentiasa gabungkan (Smart Merge) supaya semua rekod merentasi telefon kekal selamat
+                        appDatabase = mergeDatabaseNodes(appDatabase, remoteData);
                         if (Array.isArray(appDatabase._customTeachers)) {
                             customTeachers = appDatabase._customTeachers;
                             localStorage.setItem(CUSTOM_TEACHERS_KEY, JSON.stringify(customTeachers));
@@ -1148,7 +1243,7 @@
                     }
                     updateCloudSyncUI('connected');
                     if (showNotification) {
-                        showToast("Data terkini berjaya dimuat turun dari Google Sheets!");
+                        showToast("Semua data terkini dari Google Sheets telah digabungkan!");
                     }
                 } else {
                     updateCloudSyncUI('offline');
