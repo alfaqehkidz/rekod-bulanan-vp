@@ -2386,14 +2386,14 @@
             } else {
                 html += `
                     <div id="pdfTableScrollWrapper" class="overflow-x-auto">
-                        <table class="w-full text-left border-collapse text-[9px] min-w-[1150px]">
+                        <table id="pdfMonthlyTable" class="w-full text-left border-collapse text-[8px] table-fixed min-w-[1100px]">
                             <thead>
                                 <tr class="bg-pastel-charcoal text-white font-extrabold uppercase">
-                                    <th class="py-2.5 px-2 border border-stone-700 w-10 text-center">Bil</th>
-                                    <th class="py-2.5 px-2.5 border border-stone-700 min-w-[170px]">Nama Pelajar</th>
+                                    <th class="py-2 px-1 border border-stone-700 w-[26px] text-center">Bil</th>
+                                    <th class="py-2 px-1.5 border border-stone-700 w-[135px]">Nama Pelajar</th>
                 `;
                 for (let d = 1; d <= totalDays; d++) {
-                    html += `<th class="py-2.5 px-1 border border-stone-700 text-center w-12">${d}</th>`;
+                    html += `<th class="py-2 px-0.5 border border-stone-700 text-center">${d}</th>`;
                 }
                 html += `</tr></thead><tbody class="divide-y divide-pastel-border bg-white">`;
 
@@ -2509,23 +2509,61 @@
             try {
                 if (typeof html2pdf !== 'undefined') {
                     const cloneEl = sourceEl.cloneNode(true);
-                    cloneEl.style.width = '1280px';
-                    cloneEl.style.maxWidth = 'none';
+                    cloneEl.style.width = '1060px';
+                    cloneEl.style.maxWidth = '1060px';
+                    cloneEl.style.margin = '0';
+                    cloneEl.style.padding = '12px';
                     cloneEl.style.background = '#FFFFFF';
+                    cloneEl.style.border = 'none';
+                    cloneEl.style.boxSizing = 'border-box';
+
                     const scrollWrap = cloneEl.querySelector('#pdfTableScrollWrapper');
                     if (scrollWrap) {
                         scrollWrap.style.overflow = 'visible';
+                        scrollWrap.style.width = '100%';
                     }
 
+                    const pdfTable = cloneEl.querySelector('#pdfMonthlyTable');
+                    if (pdfTable) {
+                        pdfTable.classList.remove('min-w-[1100px]');
+                        pdfTable.style.width = '100%';
+                        pdfTable.style.minWidth = '100%';
+                        pdfTable.style.fontSize = '7.5px';
+                    }
+
+                    // Letakkan klon dalam bekas sementara tepat di penjuru kiri atas (x:0, y:0) supaya kiri tidak terpotong
+                    const tempContainer = document.createElement('div');
+                    tempContainer.style.position = 'fixed';
+                    tempContainer.style.top = '0';
+                    tempContainer.style.left = '0';
+                    tempContainer.style.width = '1060px';
+                    tempContainer.style.zIndex = '-9999';
+                    tempContainer.style.background = '#FFFFFF';
+                    tempContainer.appendChild(cloneEl);
+                    document.body.appendChild(tempContainer);
+
                     const opt = {
-                        margin: [6, 6, 6, 6],
+                        margin: [4, 4, 4, 4],
                         filename: safeFileName,
                         image: { type: 'jpeg', quality: 0.96 },
-                        html2canvas: { scale: 2, useCORS: true, windowWidth: 1320 },
+                        html2canvas: {
+                            scale: 2,
+                            useCORS: true,
+                            x: 0,
+                            y: 0,
+                            scrollX: 0,
+                            scrollY: 0,
+                            width: 1060,
+                            windowWidth: 1060
+                        },
                         jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
                     };
 
-                    await html2pdf().set(opt).from(cloneEl).save();
+                    try {
+                        await html2pdf().set(opt).from(cloneEl).save();
+                    } finally {
+                        document.body.removeChild(tempContainer);
+                    }
                     showToast(`Fail "${safeFileName}" berjaya disimpan ke peranti!`);
                 } else {
                     window.print();
